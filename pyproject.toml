@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "capcal-repro"
+version = "0.1.0"
+description = "Reproducibility study and extensions of CapCal: content-agnostic probability calibration for listwise LLM rerankers (ACL 2026)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Ippokratis Pantelidis" },
+]
+keywords = ["information retrieval", "reranking", "position bias", "calibration", "LLM", "reproducibility"]
+dependencies = [
+  "torch>=2.4",
+  "transformers>=4.51,<5",
+  "accelerate>=0.30",
+  "huggingface_hub>=0.23",
+  "ir_datasets>=0.5.6",
+  "ir_measures>=0.3.3",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.1",
+  "PyYAML>=6.0",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.5",
+]
+# Dependencies needed only to run the authors' original code in third_party/capcal_upstream.
+upstream = [
+  "beir>=2.0.0",
+  "rank-bm25>=0.2.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["third_party", "paper", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "gpu: tests that need a GPU and model weights (deselect with -m 'not gpu')",
+  "data: tests that need downloaded datasets (deselect with -m 'not data')",
+]

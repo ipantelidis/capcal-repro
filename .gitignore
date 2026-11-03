@@ -1,0 +1,47 @@
+# --- data, models, results (never versioned) ---
+/data/
+results/raw/
+results/runs/
+*.pkl
+*.arrow
+*.safetensors
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# --- environments ---
+.venv/
+venv/
+.env
+
+# --- editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+
+# --- SLURM / logs ---
+logs/
+slurm-*.out
+*.log
+
+# --- LaTeX build artefacts ---
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+
+# --- internal working notes (kept local by team decision) ---
+docs/
