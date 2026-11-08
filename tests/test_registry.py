@@ -2,7 +2,8 @@ from reproduction.data.registry import DATASETS, get_dataset, in_domain, out_of_
 
 
 def test_ten_benchmarks_split_five_five():
-    assert len(DATASETS) == 10
+    assert len(paper_order()) == 10
+    assert len(DATASETS) == 18  # + the eight pools of the authors' exact protocol
     assert len(in_domain()) == 5
     assert len(out_of_domain()) == 5
 

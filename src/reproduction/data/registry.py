@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 RANK_LLM_REPO_ID = "castorini/rank_llm_data"
+AUTHORS_BEIR_REPO_ID = "Soyoung97/beir-eval-bm25-top100"
 
 
 @dataclass(frozen=True)
@@ -40,8 +41,47 @@ class DatasetSpec:
     it at rank 1 or 2 for 92% of the queries, and the BEIR evaluation protocol discards it.
     """
 
+    pool: str = "bm25"
+    """How the candidate pool is built.
+
+    ``bm25``: the Pyserini BM25 top-k run from RankLLM (the default, see module docstring).
+    ``qrels-order``: the authors' DL19/DL20 protocol. Their loader finds no retrieval run
+    and uses the rows of the qrels file, in file order, as the candidate list; the reranker
+    then sees the first 20 *judged* passages of each query (see docs/DATA.md).
+    ``authors-beir``: the pre-built BEIR files the authors' loader reads, with the passage
+    text built their way (see :mod:`reproduction.data.authors_pool`).
+    """
+
+    pool_repo: str = RANK_LLM_REPO_ID
+    """Hugging Face dataset repository the pool is built from."""
+
+    qrels_of: str | None = None
+    """Name of the dataset whose queries and qrels this one shares (alternative pools only)."""
+
+    candidates_of: str | None = None
+    """Name of the dataset whose candidate file this one reuses (no file of its own)."""
+
+    pool_file: str = ""
+    """File name inside ``pool_repo`` (``authors-beir`` pools only)."""
+
+    drop_queries_without_relevant: bool = False
+    """Drop queries with no relevant passage in the whole pool.
+
+    The authors' DL21-23 loader does this; it changes the query set of DL22 and DL23.
+    """
+
     def rank_llm_filename(self, depth: int = 100) -> str:
         return f"retrieve_results/BM25/retrieve_results_{self.rank_llm_key}_top{depth}.jsonl"
+
+    @property
+    def candidates_name(self) -> str:
+        """Dataset key under which the candidate file is stored."""
+        return self.candidates_of or self.name
+
+    @property
+    def judgements_name(self) -> str:
+        """Dataset key under which queries and qrels are stored."""
+        return self.qrels_of or self.name
 
     @property
     def in_domain(self) -> bool:
@@ -132,7 +172,71 @@ _SPECS: tuple[DatasetSpec, ...] = (
     ),
 )
 
-DATASETS: dict[str, DatasetSpec] = {spec.name: spec for spec in _SPECS}
+# Alternative pools reproducing the authors' own candidate lists (not part of Table 1's
+# column set; selected explicitly by name).
+_AUTHOR_POOL_SPECS: tuple[DatasetSpec, ...] = (
+    DatasetSpec(
+        name="dl19-qrels",
+        paper_name="DL19",
+        group="msmarco-v1",
+        rank_llm_key="",
+        ir_datasets_id="msmarco-passage/trec-dl-2019/judged",
+        description="DL19 with the authors' candidate list: the qrels rows in file order.",
+        pool="qrels-order",
+        pool_repo="whybe-choi/trec-dl-2019",
+        qrels_of="dl19",
+    ),
+    DatasetSpec(
+        name="dl20-qrels",
+        paper_name="DL20",
+        group="msmarco-v1",
+        rank_llm_key="",
+        ir_datasets_id="msmarco-passage/trec-dl-2020/judged",
+        description="DL20 with the authors' candidate list: the qrels rows in file order.",
+        pool="qrels-order",
+        pool_repo="whybe-choi/trec-dl-2020",
+        qrels_of="dl20",
+    ),
+    *(
+        DatasetSpec(
+            name=f"{base}-authors",
+            paper_name=paper_name,
+            group="msmarco-v2",
+            rank_llm_key="",
+            ir_datasets_id=ir_datasets_id,
+            description=f"{paper_name} with the authors' filter: queries with no relevant passage in the top 100 are dropped.",
+            qrels_of=base,
+            candidates_of=base,
+            drop_queries_without_relevant=True,
+        )
+        for base, paper_name, ir_datasets_id in (
+            ("dl22", "DL22", "msmarco-passage-v2/trec-dl-2022/judged"),
+            ("dl23", "DL23", "msmarco-passage-v2/trec-dl-2023"),
+        )
+    ),
+    *(
+        DatasetSpec(
+            name=f"{base}-authors",
+            paper_name=paper_name,
+            group="beir",
+            rank_llm_key="",
+            ir_datasets_id=ir_datasets_id,
+            description=f"{paper_name} from the pre-built file the authors' loader reads, with their passage text.",
+            pool="authors-beir",
+            pool_repo=AUTHORS_BEIR_REPO_ID,
+            pool_file=pool_file,
+            qrels_of=base,
+        )
+        for base, paper_name, ir_datasets_id, pool_file in (
+            ("covid", "COVID", "beir/trec-covid", "trec-covid.jsonl"),
+            ("climate-fever", "Clim.", "beir/climate-fever", "climate-fever.jsonl"),
+            ("nfcorpus", "NF", "beir/nfcorpus/test", "nfcorpus.jsonl"),
+            ("arguana", "Argu.", "beir/arguana", "arguana.jsonl"),
+        )
+    ),
+)
+
+DATASETS: dict[str, DatasetSpec] = {spec.name: spec for spec in _SPECS + _AUTHOR_POOL_SPECS}
 
 # Accept a few common spellings on the command line.
 _ALIASES: dict[str, str] = {
