@@ -1,0 +1,10 @@
+# Qwen3-4B. Not in the paper's Table 1; covered by the authors' released scripts.
+key: qwen3-4b
+repo_id: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+params_b: 4.0
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 60G
+  cpus: 8

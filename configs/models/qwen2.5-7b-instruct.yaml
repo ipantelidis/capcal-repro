@@ -1,0 +1,10 @@
+# Qwen2.5-7B-Instruct, the paper's "widely used instruction-tuned baseline". fp32 -> H100.
+key: qwen2.5-7b-instruct
+repo_id: Qwen/Qwen2.5-7B-Instruct
+revision: a09a35458c702b33eeacc393d103063234e8bc28
+params_b: 7.6
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 120G
+  cpus: 16

@@ -1,0 +1,11 @@
+# Qwen3-8B. In fp32 (the authors' default) the weights alone take 32 GB, so the job
+# needs an H100 (94 GB); an A100-40GB does not fit the prompts at 8192 tokens.
+key: qwen3-8b
+repo_id: Qwen/Qwen3-8B
+revision: b968826d9c46dd6066d109eabc6255188de91218
+params_b: 8.2
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 120G
+  cpus: 16
