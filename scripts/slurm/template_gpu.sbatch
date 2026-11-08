@@ -7,7 +7,7 @@
 # Monitor:  squeue -u $USER   |   tail -f logs/slurm/<jobname>-<jobid>.out
 #
 #SBATCH --job-name=capcal
-#SBATCH --account=gpuuva090
+#SBATCH --account=gisr137992
 #SBATCH --partition=gpu_a100          # gpu_a100 (40GB) | gpu_h100 (94GB) | gpu_mig (20GB slice, small models)
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=16
