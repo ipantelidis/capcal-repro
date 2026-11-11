@@ -1,0 +1,121 @@
+"""PSC: shuffles, the mapping back to original positions, and rank aggregation."""
+
+from itertools import permutations
+
+import numpy as np
+import pytest
+
+from reproduction.experiments.eval_psc import aggregate_rows
+from reproduction.experiments.psc import (
+    borda,
+    kemeny,
+    ranks_from_preferences,
+    rrf,
+    shuffled_positions,
+    to_original,
+)
+from reproduction.experiments.run_psc import completed_queries, decode_shuffles
+
+
+def _total_distance(order, preferences):
+    ranks = ranks_from_preferences(preferences)
+    position = {c: p for p, c in enumerate(order)}
+    total = 0
+    for i in range(len(order)):
+        for j in range(i + 1, len(order)):
+            first = i if position[i] < position[j] else j
+            second = j if first == i else i
+            total += int(np.sum(ranks[:, second] < ranks[:, first]))
+    return total
+
+
+def test_shuffle_is_a_reproducible_permutation():
+    order = shuffled_positions(42, "q1", 3, 20)
+    assert sorted(order) == list(range(20))
+    assert order == shuffled_positions(42, "q1", 3, 20)
+
+
+def test_shuffle_differs_across_shuffles_and_queries():
+    base = shuffled_positions(42, "q1", 0, 20)
+    assert base != shuffled_positions(42, "q1", 1, 20)
+    assert base != shuffled_positions(42, "q2", 0, 20)
+
+
+def test_to_original_undoes_the_shuffle():
+    assert to_original([0, 1, 2], [2, 0, 1]) == [2, 0, 1]
+    assert to_original([1, 2, 0], [2, 0, 1]) == [0, 1, 2]
+
+
+def test_ranks_from_preferences():
+    assert ranks_from_preferences([[2, 0, 1]]).tolist() == [[1, 2, 0]]
+
+
+def test_borda_orders_by_mean_rank():
+    assert borda([[0, 1, 2], [1, 0, 2], [1, 2, 0]]) == [1, 0, 2]
+
+
+def test_rrf_prefers_candidates_ranked_high():
+    assert rrf([[0, 1, 2], [0, 2, 1]]) == [0, 1, 2]
+
+
+def test_ties_keep_first_stage_order():
+    tied = [[0, 1], [1, 0]]
+    assert borda(tied) == [0, 1]
+    assert rrf(tied) == [0, 1]
+    assert kemeny(tied) == [0, 1]
+
+
+def test_kemeny_matches_the_example_in_the_perm_sc_readme():
+    assert kemeny([[1, 2, 0, 3], [1, 2, 3, 0], [1, 2, 0, 3]]) == [1, 2, 0, 3]
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_kemeny_is_optimal_against_brute_force(seed):
+    rng = np.random.default_rng(seed)
+    preferences = [rng.permutation(5).tolist() for _ in range(7)]
+    best = min(_total_distance(p, preferences) for p in permutations(range(5)))
+    assert _total_distance(kemeny(preferences), preferences) == best
+
+
+def test_kemeny_single_candidate():
+    assert kemeny([[0], [0]]) == [0]
+
+
+class _FakeExperiment:
+    """A model that ranks purely by the number in each passage, largest first."""
+
+    def get_passage_generation(self, query, passages):
+        order = sorted(range(len(passages)), key=lambda i: -int(passages[i]))
+        return [i + 1 for i in order]
+
+
+def test_decode_recovers_the_true_order_under_every_shuffle():
+    decoded = decode_shuffles(_FakeExperiment(), "q", "text", ["5", "9", "1", "7"], k=4, seed=1)
+    assert decoded["preferences"] == [[1, 3, 0, 2]] * 4
+    assert len({tuple(p) for p in decoded["permutations"]}) > 1
+
+
+def test_decode_rejects_an_incomplete_ranking():
+    class Broken:
+        def get_passage_generation(self, query, passages):
+            return [1]
+
+    with pytest.raises(ValueError, match="permutation"):
+        decode_shuffles(Broken(), "q", "text", ["a", "b"], k=1, seed=1)
+
+
+def test_aggregate_rows_uses_only_the_first_k_shuffles():
+    rows = [{"query_id": "q", "preferences": [[0, 1], [1, 0], [1, 0]]}]
+    assert aggregate_rows(rows, "borda", 1) == {"q": [0, 1]}
+    assert aggregate_rows(rows, "borda", 3) == {"q": [1, 0]}
+
+
+def test_completed_queries_drops_a_torn_last_line(tmp_path):
+    path = tmp_path / "s.jsonl"
+    path.write_text('{"query_id": "a"}\n{"query_id": "b"}\n{"query_id": "c')
+    assert completed_queries(path) == {"a", "b"}
+    assert path.read_text() == '{"query_id": "a"}\n{"query_id": "b"}\n'
+
+
+def test_completed_queries_on_a_missing_file(tmp_path):
+    assert completed_queries(tmp_path / "none.jsonl") == set()

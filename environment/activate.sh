@@ -55,4 +55,7 @@ fi
 export PYTHONHASHSEED="${PYTHONHASHSEED:-0}"
 export CUBLAS_WORKSPACE_CONFIG="${CUBLAS_WORKSPACE_CONFIG:-:4096:8}"
 
+# Import this checkout's package, not the one the shared venv was installed from (worktrees).
+export PYTHONPATH="${CAPCAL_REPO_ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
+
 echo "[capcal] repo=${CAPCAL_REPO_ROOT} data=${CAPCAL_DATA_ROOT} python=$(command -v python)"
