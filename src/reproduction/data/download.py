@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 from reproduction import paths
-from reproduction.data.registry import DATASETS, RANK_LLM_REPO_ID, DatasetSpec, get_dataset
+from reproduction.data.registry import RANK_LLM_REPO_ID, DatasetSpec, get_dataset, paper_order
 from reproduction.utils import get_logger, sha256_of_file, write_json
 from reproduction.utils.io import read_json
 
@@ -105,10 +105,30 @@ def download_candidates(specs: list[DatasetSpec], depth: int, force: bool = Fals
     out_dir = paths.candidates_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
     for spec in specs:
+        if spec.candidates_of:
+            log.info("candidates %-24s reuses the file of %s", spec.name, spec.candidates_of)
+            continue
         key = f"{spec.name}_top{depth}"
         target = out_dir / f"{key}.jsonl"
         if not force and _is_recorded(manifest, "candidates", key, target):
             log.info("candidates %-24s already present, skipping", key)
+            continue
+        if spec.pool == "qrels-order":
+            from reproduction.data.loaders import load_queries
+            from reproduction.data.qrels_pool import build_qrels_order_pool
+
+            log.info("candidates %-24s building from %s", key, spec.pool_repo)
+            provenance = build_qrels_order_pool(spec, depth, target, load_queries(spec.name))
+            _record_file(manifest, "candidates", key, target, **provenance)
+            _save_manifest(manifest)
+            continue
+        if spec.pool == "authors-beir":
+            from reproduction.data.authors_pool import build_authors_pool
+
+            log.info("candidates %-24s building from %s", key, spec.pool_repo)
+            provenance = build_authors_pool(spec, depth, target)
+            _record_file(manifest, "candidates", key, target, **provenance)
+            _save_manifest(manifest)
             continue
         log.info("candidates %-24s downloading %s", key, spec.rank_llm_filename(depth))
         cached = hf_hub_download(
@@ -184,6 +204,16 @@ def download_qrels(specs: list[DatasetSpec], force: bool = False) -> None:
 
 
 # ------------------------------------------------------------------------------- models
+def _ensure_main_ref(local_path: str, revision: str) -> None:
+    """Write ``refs/main`` -> revision so that a revision-less ``from_pretrained`` (as the
+    authors' code calls it) resolves offline to the pinned snapshot. The hub only writes
+    this pointer when downloading by branch name, not by commit hash."""
+    ref = Path(local_path).parent.parent / "refs" / "main"
+    ref.parent.mkdir(parents=True, exist_ok=True)
+    if not ref.exists() or ref.read_text().strip() != revision:
+        ref.write_text(revision)
+
+
 def download_models(keys: list[str], force: bool = False) -> None:
     from huggingface_hub import HfApi, snapshot_download
 
@@ -193,6 +223,7 @@ def download_models(keys: list[str], force: bool = False) -> None:
         repo_id = MODELS[key]
         entry = manifest.get("models", {}).get(key)
         if entry and not force and Path(entry["local_path"]).exists():
+            _ensure_main_ref(entry["local_path"], entry["revision"])
             log.info("model      %-24s already present (%s), skipping", key, entry["revision"][:12])
             continue
         info = api.model_info(repo_id)
@@ -203,6 +234,7 @@ def download_models(keys: list[str], force: bool = False) -> None:
             revision=revision,
             allow_patterns=_MODEL_ALLOW_PATTERNS,
         )
+        _ensure_main_ref(local_path, revision)
         size = sum(p.stat().st_size for p in Path(local_path).rglob("*") if p.is_file())
         manifest.setdefault("models", {})[key] = {
             "repo_id": repo_id,
@@ -217,7 +249,7 @@ def download_models(keys: list[str], force: bool = False) -> None:
 # ---------------------------------------------------------------------------------- CLI
 def _parse_datasets(values: list[str] | None) -> list[DatasetSpec]:
     if not values or values == ["all"]:
-        return list(DATASETS.values())
+        return paper_order()  # alternative pools (e.g. dl19-qrels) are requested by name
     return [get_dataset(v) for v in values]
 
 

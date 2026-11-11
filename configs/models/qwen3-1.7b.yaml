@@ -1,0 +1,10 @@
+# Qwen3-1.7B. Not in the paper's Table 1; covered by the authors' released scripts.
+key: qwen3-1.7b
+repo_id: Qwen/Qwen3-1.7B
+revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+params_b: 1.7
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 40G
+  cpus: 8

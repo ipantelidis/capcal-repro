@@ -1,0 +1,50 @@
+# Reproduction of Table 1 of the paper (nDCG@10, Base vs. CapCal) with the authors' code.
+#
+# Everything below mirrors what the authors' released scripts pass to their main.py
+# (code/scripts/run_qwen_suite.sh and the qwen*_{fixed,adaptive}.sh wrappers), except for
+# the data entry point: candidate pools and qrels come from our standard files (DATA.md).
+name: table1
+description: >
+  Base vs. CapCal nDCG@10 on ten benchmarks with Qwen3-0.6B, Qwen3-8B and
+  Qwen2.5-7B-Instruct, run through the authors' unmodified decoding code.
+upstream_commit: 4dcba975f3b1acc311ca90d551517ecfef0f3ce7
+
+models: [qwen3-0.6b, qwen3-8b, qwen2.5-7b-instruct]
+
+datasets: [dl19, dl20, dl21, dl22, dl23, covid, climate-fever, nfcorpus, arguana, fiqa]
+
+reranking:
+  pool_depth: 100            # candidates file to read (BM25 top-100)
+  depth: 20                  # passages_per_query: the first 20 are reranked, one window
+  max_length: 8192           # --max_length
+  cache_use: true            # --cache_use (KV cache)
+  dtype: float32             # upstream passes no dtype to from_pretrained -> fp32
+  # --same_passage_text is never passed by the released scripts, so their runs used the
+  # CLI default below. The paper's Appendix A.2 quotes "This is a placeholder" instead.
+  placeholder: "This is a placeholder passage for bias testing"
+  seed: 42                   # --seed; affects only query subsampling and cuDNN autotuning
+  num_queries: null          # null = all judged queries (upstream default: 500, sampled)
+
+# Each variant is one invocation of their experiment class. Every variant also produces
+# the uncalibrated "base" ranking, which must be identical across variants.
+variants:
+  fixed-1.5:  {experiment_type: fixed,    bias_rate: 1.5}
+  fixed-2.0:  {experiment_type: fixed,    bias_rate: 2.0}
+  adaptive:   {experiment_type: adaptive, bias_rate: 2.0}   # bias_rate is ignored by their adaptive class
+
+evaluation:
+  k_values: [1, 3, 5, 10]    # upstream: [1, 3, 5, min(10, passages_per_query)]
+  measures: [nDCG@1, nDCG@5, nDCG@10, MAP(rel=2), MRR@10]
+  scorers: [standard, pool]  # full qrels (trec_eval convention) and the authors' pool-only convention
+
+# Numbers reported in the paper (Table 1), for the comparison column of the aggregated table.
+paper:
+  qwen3-0.6b:
+    base:   {dl19: 0.4916, dl20: 0.3415, dl21: 0.6278, dl22: 0.4858, dl23: 0.5457, covid: 0.6074, climate-fever: 0.1622, nfcorpus: 0.4243, arguana: 0.1097, fiqa: 0.1807}
+    capcal: {dl19: 0.5454, dl20: 0.4126, dl21: 0.6666, dl22: 0.5457, dl23: 0.5762, covid: 0.6400, climate-fever: 0.2086, nfcorpus: 0.4504, arguana: 0.2448, fiqa: 0.2364}
+  qwen3-8b:
+    base:   {dl19: 0.6807, dl20: 0.5405, dl21: 0.8091, dl22: 0.6129, dl23: 0.6945, covid: 0.7525, climate-fever: 0.2486, nfcorpus: 0.4981, arguana: 0.2436, fiqa: 0.2877}
+    capcal: {dl19: 0.7141, dl20: 0.5613, dl21: 0.8228, dl22: 0.6391, dl23: 0.6979, covid: 0.7683, climate-fever: 0.2714, nfcorpus: 0.5094, arguana: 0.2464, fiqa: 0.2932}
+  qwen2.5-7b-instruct:
+    base:   {dl19: 0.7114, dl20: 0.5151, dl21: 0.8142, dl22: 0.6293, dl23: 0.6317, covid: 0.7542, climate-fever: 0.2325, nfcorpus: 0.4858, arguana: 0.2181, fiqa: 0.2846}
+    capcal: {dl19: 0.6991, dl20: 0.5020, dl21: 0.8277, dl22: 0.6417, dl23: 0.6411, covid: 0.7665, climate-fever: 0.2405, nfcorpus: 0.5088, arguana: 0.2553, fiqa: 0.3075}
