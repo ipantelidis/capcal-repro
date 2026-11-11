@@ -14,6 +14,8 @@ Outputs go to ``results/runs/<experiment>/<model>/<dataset>/<variant>/seed<seed>
     metrics.json      aggregate metrics under both scorers, timing, determinism check
     run_base.trec     TREC run files (full-qrels evaluation with any tool)
     run_capcal.trec
+    trace.jsonl.gz    extended variants only: every decoding step of both passes
+                      (candidates, P(d|x), P(d|x_empty), entropy, alpha, choice)
     upstream/         the authors' own outputs (bias_results.csv, evaluation_report.json, log)
     manifest.json     config snapshot, commits, model revision, data checksums, hardware
 
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import gzip
 import json
 import os
 import platform
@@ -47,6 +50,7 @@ from reproduction.experiments.upstream import (
     to_base_query,
     upstream_commit,
 )
+from reproduction.reranking.extended import make_experiment
 from reproduction.utils import get_logger, write_json, write_jsonl
 from reproduction.utils.io import read_json
 
@@ -184,6 +188,8 @@ def run_variant(
     capcal_orders: list[list[int]] = []
     kept: list[RankingInstance] = []
     failed: list[str] = []
+    traces: list[dict[str, Any]] = []
+    take_trace = getattr(experiment, "take_trace", None)  # extended variants only
     t_start = time.perf_counter()
 
     for i, inst in enumerate(instances, start=1):
@@ -192,6 +198,7 @@ def run_variant(
         result = experiment.process_single_query(query, ir_metrics)  # their code, unchanged
         seconds = time.perf_counter() - t0
         recorded = ir_metrics.take()
+        trace = take_trace() if take_trace else None
         if result is None or recorded is None:
             failed.append(inst.query_id)
             log.warning(
@@ -218,6 +225,8 @@ def run_variant(
                     "seconds": round(seconds, 3),
                 }
             )
+            if trace:
+                traces.append({"query_id": inst.query_id, **trace})
         elapsed = time.perf_counter() - t_start
         per_query = elapsed / i
         log.info(
@@ -270,6 +279,10 @@ def run_variant(
             for inst in kept
         ),
     )
+    if traces:
+        with gzip.open(run_dir / "trace.jsonl.gz", "wt", encoding="utf-8") as fh:
+            for row in traces:
+                fh.write(json.dumps(row) + "\n")
     write_trec_run(run_dir / "run_base.trec", kept, base_orders, f"base-{model_cfg['key']}")
     write_trec_run(
         run_dir / "run_capcal.trec", kept, capcal_orders, f"{variant_name}-{model_cfg['key']}"
@@ -433,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=seed,
             run_dir=run_dir,
         )
-        experiment = api.experiment_class(exp_cfg["variants"][name]["experiment_type"])(config)
+        experiment = make_experiment(api, exp_cfg["variants"][name], config)
         if loaded is None:
             model, tokenizer, device = experiment.load_model()  # their loader (fp32, .to(cuda))
             if model is None:

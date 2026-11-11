@@ -107,6 +107,34 @@ Slurm account in their `#SBATCH --account` line; change it to your own budget.
 Expect about 1,300 SBU for Qwen3-0.6B on MIG and 3,000 to 4,200 SBU for each 7B/8B
 model on H100.
 
+## Design choices: Tables 3 and 4, alpha ablation
+
+The authors' release fixes the placeholder, the identifiers and the alpha rule.
+`src/reproduction/reranking/extended.py` subclasses their adaptive class and makes those
+choices configurable (`experiment_type: extended` in an experiment config); with default
+settings it returns exactly their rankings (`tests/test_extended.py`). Extended runs also
+write `trace.jsonl.gz`: per decoding step P(d | x), P(d | x_empty), entropy and alpha.
+
+| config | contents |
+|---|---|
+| `table3` | nine placeholders (fixed string, passage 1, empty, spaces / random tokens of fixed or passage length) |
+| `table4` | alphabetical identifiers, plus numeric identifiers under the same scoring rule |
+| `ablation-alpha` | fixed alpha, other betas, uncapped and raw-entropy alpha, single `[` scoring context |
+
+```bash
+D="dl19-qrels dl20-qrels dl21 dl22 dl23"
+python scripts/slurm/submit_table1.py --experiment table3 --models qwen3-0.6b --datasets $D \
+    --partition gpu_mig --seconds-per-query 36
+python -m reproduction.experiments.derive_filtered --runs table3
+python -m reproduction.experiments.aggregate --experiment table3 --scorer pool \
+    --datasets dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors
+```
+
+Their code scores identifiers after `[[` (it feeds `[` into the cache and again as the
+scoring input) and assumes that numbers split into one token per digit; `extended` keeps
+the former switchable (`double_bracket`) and refuses tokenizers that violate the latter
+unless `id_scoring: sequence` is set.
+
 ## Repository layout
 
 ```

@@ -137,7 +137,8 @@ def build_experiment_config(
         num_queries=num_queries,
         passages_per_query=int(reranking["depth"]),
         seed=seed,
-        bias_rate=float(variant["bias_rate"]),
+        # extended variants may omit it; their adaptive rule falls back to it only for N = 1
+        bias_rate=float(variant.get("bias_rate", 2.0)),
         experiment_type=str(variant["experiment_type"]),
         same_passage_text=str(reranking["placeholder"]),
     )
