@@ -30,8 +30,14 @@ reranking:
 psc:
   k: 10
   aggregators: [borda, rrf, kemeny]
-  # Only needed to construct their experiment class. Base decoding ignores it.
-  decoding_variant: {experiment_type: fixed, bias_rate: 2.0}
+  # What runs on the shuffles. "decoding" picks the pass (base: uncalibrated, capcal: calibrated);
+  # the other keys build the experiment class as in table1.yaml (extended: reranking/extended.py).
+  variants:
+    base:         {experiment_type: fixed, bias_rate: 2.0, decoding: base}      # Table 5 PSC
+    capcal:       {experiment_type: adaptive, bias_rate: 2.0, decoding: capcal} # RQ3: CapCal on the same shuffles
+    # RQ3: every identifier scored together with its closing bracket (the paper's Eq. 2; their
+    # code omits the bracket for two-digit identifiers).
+    sequence-ids: {experiment_type: extended, id_scoring: sequence, record_trace: false, decoding: base}
 
 evaluation:
   k_values: [1, 3, 5, 10]

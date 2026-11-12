@@ -1,9 +1,15 @@
-"""Decode shuffled candidate lists with the authors' Base decoding and store every ranking.
+"""Decode shuffled candidate lists and store every ranking.
 
-One job per (model, dataset). The run directory is
-``results/runs/<experiment>[-limitN]/<model>/<dataset>/psc-k<k>/seed<seed>/`` and holds
-``shuffles.jsonl``, one line per query, appended as queries finish so a job can resume.
-Aggregation and evaluation happen offline in :mod:`reproduction.experiments.eval_psc`.
+One job per (model, dataset, variant). A variant (``psc.variants`` in the experiment config)
+names the experiment class and the decoding pass: ``decoding: base`` is their uncalibrated
+constrained decoding, ``decoding: capcal`` their calibrated one; ``experiment_type: extended``
+selects :mod:`reproduction.reranking.extended`, for example ``id_scoring: sequence`` to score
+every identifier together with its closing bracket. The run directory is
+``results/runs/<experiment>[-limitN]/<model>/<dataset>/psc-k<k>[-<variant>]/seed<seed>/`` (no
+suffix for the ``base`` variant) and holds ``shuffles.jsonl``, one line per query, appended as
+queries finish so a job can resume. Aggregation and evaluation happen offline in
+:mod:`reproduction.experiments.eval_psc`; position bias in
+:mod:`reproduction.analysis.position_bias`.
 """
 
 from __future__ import annotations
@@ -11,7 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -33,28 +39,56 @@ from reproduction.experiments.upstream import (
     load_upstream,
     upstream_commit,
 )
+from reproduction.reranking.extended import make_experiment
 from reproduction.utils import get_logger, write_json
 
 log = get_logger(__name__)
 
 
-def run_dir_for(experiment: str, model: str, dataset: str, k: int, seed: int) -> Path:
-    return (
-        paths.results_root() / "runs" / experiment / model / dataset / f"psc-k{k}" / f"seed{seed}"
-    )
+def run_dir_for(
+    experiment: str, model: str, dataset: str, k: int, seed: int, variant: str = "base"
+) -> Path:
+    """Every variant but ``base`` adds its name, so different runs never share a folder."""
+    name = f"psc-k{k}" if variant == "base" else f"psc-k{k}-{variant}"
+    return paths.results_root() / "runs" / experiment / model / dataset / name / f"seed{seed}"
+
+
+def make_decoder(experiment, variant: dict[str, Any]) -> Callable[[str, list[str]], list[int]]:
+    """The entry point of ``experiment`` that ``variant["decoding"]`` asks for."""
+    decoding = variant.get("decoding", "base")
+    if decoding == "base":
+        return experiment.get_passage_generation
+    if decoding == "capcal":
+        bias_rate = float(variant.get("bias_rate", 2.0))
+
+        def capcal(query_text: str, passages: list[str]) -> list[int]:
+            return experiment.get_passage_logits_apply_bias_correction(
+                query_text, passages, bias_rate
+            )
+
+        return capcal
+    raise ValueError(f"unknown decoding {decoding!r}; use base or capcal")
 
 
 def decode_shuffles(
-    experiment, query_id: str, query_text: str, passages: Sequence[str], k: int, seed: int
+    experiment,
+    query_id: str,
+    query_text: str,
+    passages: Sequence[str],
+    k: int,
+    seed: int,
+    decoder: Callable[[str, list[str]], list[int]] | None = None,
 ) -> dict[str, list[list[int]]]:
-    """Run Base decoding on ``k`` shuffles and map each ranking back to original positions."""
+    """Decode ``k`` shuffles and map each ranking back to original positions.
+
+    ``decoder`` defaults to their Base decoding (``get_passage_generation``).
+    """
+    decoder = decoder or experiment.get_passage_generation
     n = len(passages)
     out: dict[str, list[list[int]]] = {"permutations": [], "identifiers": [], "preferences": []}
     for shuffle in range(k):
         permutation = shuffled_positions(seed, query_id, shuffle, n)
-        identifiers = experiment.get_passage_generation(
-            query_text, [passages[p] for p in permutation]
-        )
+        identifiers = decoder(query_text, [passages[p] for p in permutation])
         positions = identifiers_to_positions(identifiers, n)
         if sorted(positions) != list(range(n)):
             raise ValueError(f"query {query_id} shuffle {shuffle}: not a permutation")
@@ -86,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--num-queries", type=int, default=None)
     parser.add_argument("--limit", type=int, default=None, help="smoke test: first N queries")
+    parser.add_argument(
+        "--variant", default="base", help="name under psc.variants in the experiment config"
+    )
     args = parser.parse_args(argv)
 
     cfg = load_experiment(args.experiment)
@@ -93,6 +130,11 @@ def main(argv: list[str] | None = None) -> int:
     rr = cfg["reranking"]
     seed = args.seed if args.seed is not None else int(rr["seed"])
     k = int(cfg["psc"]["k"])
+    variants = cfg["psc"]["variants"]
+    if args.variant not in variants:
+        raise SystemExit(f"unknown variant {args.variant!r}; known: {sorted(variants)}")
+    variant = dict(variants[args.variant])
+    class_variant = {key: v for key, v in variant.items() if key != "decoding"}
     num_queries = args.num_queries if args.num_queries is not None else rr.get("num_queries")
 
     revision = cached_revision(model_cfg["repo_id"])
@@ -105,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     instances = select_queries(instances, api, num_queries=num_queries, limit=args.limit, seed=seed)
 
     experiment_name = cfg["name"] + (f"-limit{args.limit}" if args.limit else "")
-    run_dir = run_dir_for(experiment_name, args.model, args.dataset, k, seed)
+    run_dir = run_dir_for(experiment_name, args.model, args.dataset, k, seed, args.variant)
     run_dir.mkdir(parents=True, exist_ok=True)
     if not acquire_lock(run_dir):
         log.info("%s is being computed by another job, skipping", run_dir)
@@ -123,16 +165,17 @@ def main(argv: list[str] | None = None) -> int:
             api,
             repo_id=model_cfg["repo_id"],
             reranking=rr,
-            variant=cfg["psc"]["decoding_variant"],
+            variant=class_variant,
             num_queries=len(instances),
             seed=seed,
             run_dir=run_dir,
         )
-        experiment_type = cfg["psc"]["decoding_variant"]["experiment_type"]
-        experiment = api.experiment_class(experiment_type)(config)
+        experiment = make_experiment(api, class_variant, config)
         model, _, _ = experiment.load_model()
         if model is None:
             raise SystemExit("upstream load_model failed")
+        decoder = make_decoder(experiment, variant)
+        discard_trace = getattr(experiment, "take_trace", None)  # extended class only
 
         failed: list[str] = []
         started = time.perf_counter()
@@ -147,11 +190,15 @@ def main(argv: list[str] | None = None) -> int:
                         [c.content() for c in inst.candidates],
                         k,
                         seed,
+                        decoder,
                     )
                 except (RuntimeError, ValueError):
                     log.exception("query %s failed", inst.query_id)
                     failed.append(inst.query_id)
                     continue
+                finally:
+                    if discard_trace:
+                        discard_trace()  # per-step records are not needed here
                 row = {
                     "query_id": inst.query_id,
                     "n_candidates": len(inst),
@@ -162,10 +209,10 @@ def main(argv: list[str] | None = None) -> int:
                 out.flush()
                 elapsed = time.perf_counter() - started
                 log.info(
-                    "[%s/%s/psc-k%d] %d/%d done, %d left | %.1f s/query | elapsed %s | remaining ~%s",
+                    "[%s/%s/%s] %d/%d done, %d left | %.1f s/query | elapsed %s | remaining ~%s",
                     args.model,
                     args.dataset,
-                    k,
+                    run_dir.parent.name,
                     i,
                     len(pending),
                     len(pending) - i,
@@ -181,6 +228,8 @@ def main(argv: list[str] | None = None) -> int:
                 "dataset": args.dataset,
                 "k": k,
                 "seed": seed,
+                "variant": args.variant,
+                "variant_spec": variant,
                 "n_queries": len(instances),
                 "n_failed": len(failed),
                 "failed_query_ids": failed,
