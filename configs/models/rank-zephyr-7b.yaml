@@ -1,0 +1,12 @@
+# RankZephyr, Zephyr fine-tuned for listwise reranking with permuted inputs (Table 6). fp32 -> H100.
+key: rank-zephyr-7b
+repo_id: castorini/rank_zephyr_7b_v1_full
+revision: aa11d9da444ec3490827656c3b961d5c5f3af0eb
+params_b: 7.2
+# The released decoder cannot read this tokenizer's digits; see strip_digit_space_tokens.
+strip_digit_space_token: true
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 120G
+  cpus: 16

@@ -55,6 +55,7 @@ packaging==26.3
 pandas==3.1.1
 pluggy==1.7.0
 propcache==0.5.4
+protobuf==7.36.2
 psutil==7.2.2
 pyarrow==26.0.1
 Pygments==2.21.0
@@ -70,6 +71,7 @@ safetensors==0.8.0
 scikit-learn==1.9.1
 scipy==1.18.1
 sentence-transformers==5.7.0
+sentencepiece==0.2.3
 setuptools==84.2.1
 sympy==1.14.0
 tabulate==0.10.0

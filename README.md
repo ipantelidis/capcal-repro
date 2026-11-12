@@ -23,7 +23,7 @@ Course project for *Information Retrieval 2* (MSc AI, University of Amsterdam, 2
 | adapter around the authors' code, faithfulness check | done |
 | Table 1 (main results, three models, ten datasets) | done |
 | Table 5 (comparison with PSC) | done |
-| Table 6 (Zephyr and RankZephyr) | in progress |
+| Table 6 (Zephyr and RankZephyr) | done; the rerank-trained Qwen3-0.6B row is not reproducible |
 | extension | planned |
 | report (acmart, 10 pages) | planned |
 
@@ -89,6 +89,27 @@ on 9 of 10 datasets.
   offline: Borda is the main method, reciprocal rank fusion and Kemeny are reported too.
 
 Tables, including the per-dataset significance tests: `results/tables/table5/`.
+
+## Table 6 results
+
+Zephyr-7B-beta and RankZephyr on TREC DL 2019-2023, adaptive calibration, nDCG@10 with the
+authors' scorer, averaged over the five sets. Paper values in parentheses.
+
+| model | Base | CapCal |
+|---|---|---|
+| Zephyr-7B-beta | .4836 (.4835) | .5128 (.5060) |
+| RankZephyr | .7591 (.7570) | .7545 (.7530) |
+
+- The paper's conclusion reproduces: calibration helps the untrained model (+.029, paper +.023)
+  and slightly hurts RankZephyr, which was fine-tuned on permuted inputs (-.005, paper -.004).
+- The released decoder cannot score identifiers with these tokenizers, which write "1" as a
+  space token followed by the digit; every digit then maps to the space token and all
+  candidates score zero. `strip_digit_space_tokens` removes that token from the identifier
+  table before decoding (enabled per model config). The authors do not describe their fix.
+- The rerank-trained Qwen3-0.6B row of Table 6 cannot be reproduced: neither the weights nor
+  the training recipe were released. The untrained Qwen3-0.6B row is the Table 1 run.
+
+Tables: `results/tables/table6/`.
 
 ## Quick start (Snellius)
 
@@ -157,6 +178,20 @@ python -m reproduction.experiments.table5_report --capcal-runs results/runs/tabl
 Use shorter time limits for the TREC DL sets (about 90 s per query on MIG). Expect about
 3,900 SBU for all ten datasets. `table5_report` refuses to run if PSC and the Table 1 runs
 do not cover exactly the same queries.
+
+## Reproducing Table 6
+
+```bash
+repro-download models --models zephyr-7b-beta rank-zephyr-7b   # 14.5 GB each
+D="dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors"
+python scripts/slurm/submit_table1.py --experiment table6 --models zephyr-7b-beta rank-zephyr-7b \
+    --datasets $D --variants adaptive --seconds-per-query 25
+python -m reproduction.experiments.derive_filtered --runs table6
+python -m reproduction.experiments.aggregate --experiment table6 --scorer pool --datasets $D \
+    --out results/tables/table6
+```
+
+Both models run at fp32 on H100 at about 21 s per query; the ten jobs cost about 750 SBU.
 
 ## Repository layout
 
