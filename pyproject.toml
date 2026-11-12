@@ -29,6 +29,7 @@ dependencies = [
   # tokenizers of Llama-style models (Zephyr, RankZephyr) that ship only a SentencePiece model
   "sentencepiece>=0.2",
   "protobuf>=5",
+  "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]
