@@ -225,6 +225,45 @@ scoring input) and assumes that numbers split into one token per digit; `extende
 the former switchable (`double_bracket`) and refuses tokenizers that violate the latter
 unless `id_scoring: sequence` is set.
 
+## Position bias, measured (RQ3)
+
+The paper illustrates position bias but never measures it. `reproduction.analysis.position_bias`
+measures it on shuffled candidate lists: with the input order randomised, a passage's input
+position carries no information about its relevance, so any dependence of its output rank on
+that position is bias. The input is the stored rankings of `run_psc` (10 shuffles per query).
+
+| measure | meaning | no bias |
+|---|---|---|
+| TV | total variation of P(output rank \| input position) from uniform, with a permutation null | about 0.01 |
+| Kendall | permutation sensitivity: Kendall tau distance between the outputs for two shuffles of one query | 0 |
+| top-1 from position 1 | how often the passage shown first is ranked first | 0.05 |
+
+Qwen3-0.6B on DL19 to DL23, same shuffles for both rankers:
+
+| ranker | TV | Kendall | top-1 from position 1 |
+|---|---|---|---|
+| Base (their decoding) | 0.47 | 0.48 | 0.92 |
+| CapCal (adaptive) | 0.26 | 0.43 | 0.36 |
+
+Calibration removes about half of the measured bias and the "[1] first" effect, but two shuffles of
+the same query still disagree on 43% of passage pairs. With their identifier scoring the bias forms
+blocks ([1], then [10]-[20], then [2]-[9]) because the closing bracket is scored for one-digit
+identifiers only; the `sequence-ids` variant scores it for all identifiers and leaves a smooth
+primacy bias of the same strength.
+
+```bash
+for d in dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors; do
+  DATASET=$d EXTRA="--variant capcal" sbatch --job-name=rq3-capcal-$d --partition=gpu_mig \
+      --gpus=1 --mem=40G --cpus-per-task=8 --time=08:00:00 --export=ALL scripts/slurm/run_psc.sbatch
+done
+python -m reproduction.analysis.position_bias --shuffles-root results/runs/table5                 # Base
+python -m reproduction.analysis.position_bias --shuffles-root results/runs/table5 \
+    --run-name psc-k10-capcal --label capcal                                                    # CapCal
+```
+
+Outputs (heatmaps, mean rank per position, summary tables): `results/tables/rq3/<model>/`.
+CapCal on the five DL sets costs about 900 SBU on MIG.
+
 ## Repository layout
 
 ```
