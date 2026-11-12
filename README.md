@@ -116,10 +116,14 @@ Tables: `results/tables/table6/`.
 ```bash
 git clone --recurse-submodules https://github.com/ipantelidis/capcal-repro.git
 cd capcal-repro
-bash environment/setup_env.sh        # once: venv + editable install + lock file
+bash environment/setup_env.sh        # once: .venv/ in the repo, pinned packages from the lock file
 source environment/activate.sh       # every session
 pytest -m "not gpu and not data"
 ```
+
+The virtual environment lives in `.venv/` (git-ignored). A second checkout, for example a git
+worktree, can reuse it with `export CAPCAL_VENV=/path/to/capcal-repro/.venv` before sourcing
+`environment/activate.sh`.
 
 Large artefacts (candidate pools, qrels, model weights) are stored under `data/`, which is
 git-ignored; their provenance and checksums are recorded in `data/MANIFEST.json`.
