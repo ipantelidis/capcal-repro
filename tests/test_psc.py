@@ -119,3 +119,25 @@ def test_completed_queries_drops_a_torn_last_line(tmp_path):
 
 def test_completed_queries_on_a_missing_file(tmp_path):
     assert completed_queries(tmp_path / "none.jsonl") == set()
+
+
+def test_aligned_pairs_queries_and_refuses_mismatches():
+    from reproduction.experiments.table5_report import aligned
+
+    a, b = aligned({"q2": 0.2, "q1": 0.1}, {"q1": 0.5, "q2": 0.6}, "x")
+    assert a.tolist() == [0.1, 0.2] and b.tolist() == [0.5, 0.6]
+    with pytest.raises(ValueError, match="query sets differ"):
+        aligned({"q1": 0.1}, {"q1": 0.5, "q3": 0.2}, "x")
+
+
+def test_compare_tests_the_second_against_the_first():
+    from reproduction.evaluation.significance import paired_test
+    from reproduction.experiments.table5_report import compare
+
+    rows = [
+        {"dataset": d, **paired_test(np.array([0.1, 0.2, 0.3]), np.array([0.2, 0.3, 0.5]) + s)}
+        for d, s in (("a", 0.0), ("b", 0.01), ("c", 0.02))
+    ]
+    table, across = compare(rows)
+    assert list(table["p_holm"] >= table["p"]) == [True, True, True]
+    assert across["delta"] > 0 and across["wins"] == 3
