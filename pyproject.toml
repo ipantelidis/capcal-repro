@@ -26,6 +26,9 @@ dependencies = [
   "PyYAML>=6.0",
   "tqdm>=4.66",
   "tabulate>=0.9",
+  # tokenizers of Llama-style models (Zephyr, RankZephyr) that ship only a SentencePiece model
+  "sentencepiece>=0.2",
+  "protobuf>=5",
 ]
 
 [project.optional-dependencies]

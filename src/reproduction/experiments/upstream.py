@@ -165,6 +165,24 @@ def to_base_query(api: UpstreamAPI, inst: RankingInstance):
     )
 
 
+def strip_digit_space_tokens(experiment) -> int:
+    """Drop the leading space token from the identifier table of Llama-style tokenizers.
+
+    These tokenizers encode "1" as a space token followed by the digit, so the released
+    decoder, which reads the first token of each number, sees the same token for every digit
+    and scores all candidates zero. The attribute is documented upstream as the numbers'
+    suffix tokens "with the prefix removed", which is the behaviour restored here. Their code
+    is not edited. Returns the number of entries changed.
+    """
+    table, tokenizer = experiment.candidate_tokens_map, experiment.tokenizer
+    changed = 0
+    for number, ids in table.items():
+        if len(ids) > 1 and not tokenizer.decode([ids[0]], skip_special_tokens=False).strip():
+            table[number] = ids[1:]
+            changed += 1
+    return changed
+
+
 def identifiers_to_positions(identifiers: list[int], n: int) -> list[int]:
     """Their ranking (1-based identifiers, best first) -> 0-based candidate positions.
 

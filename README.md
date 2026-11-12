@@ -22,8 +22,8 @@ Course project for *Information Retrieval 2* (MSc AI, University of Amsterdam, 2
 | environment, data and model acquisition | done |
 | adapter around the authors' code, faithfulness check | done |
 | Table 1 (main results, three models, ten datasets) | done |
-| Table 5 (comparison with PSC) | in progress |
-| Table 6 (Zephyr and RankZephyr) | in progress |
+| Table 5 (comparison with PSC) | done |
+| Table 6 (Zephyr and RankZephyr) | done; the rerank-trained Qwen3-0.6B row is not reproducible |
 | extension | planned |
 | report (acmart, 10 pages) | planned |
 
@@ -60,15 +60,70 @@ Per-dataset tables: `results/tables/table1-exact/` (authors' setup),
 Climate-FEVER, ArguAna and FiQA are sampled to 500 queries with `random.sample` after
 seeding with 42, as their scripts do.
 
+## Table 5 results
+
+Qwen3-0.6B, nDCG@10 with the authors' scorer. PSC (permutation self-consistency) reranks 10
+shuffles of each candidate list and aggregates them; the paper reports CapCal ahead of PSC
+on 9 of 10 datasets.
+
+| dataset | paper PSC | our PSC (Borda) | our CapCal | paper CapCal |
+|---|---|---|---|---|
+| DL19 | .5382 | .5962 | .5511 | .5454 |
+| DL20 | .4074 | .4472 | .4219 | .4126 |
+| DL21 | .6937 | .7041 | .6567 | .6666 |
+| DL22 | .5246 | .5675 | .5549 | .5457 |
+| DL23 | .5264 | .5585 | .5737 | .5762 |
+| TREC-COVID | .5842 | .6575 | .6337 | .6400 |
+| Climate-FEVER | .1892 | .2038 | .1997 | .2086 |
+| NFCorpus | .4047 | .3789 | .4324 | .4504 |
+| ArguAna | .1910 | .1882 | .2361 | .2448 |
+| FiQA | .1637 | .1730 | .2187 | .2364 |
+
+- CapCal and PSC tie on average: CapCal minus PSC is +0.0004 over the ten datasets
+  (paired t-test, p = 0.98). PSC leads on 6 datasets; after Holm correction CapCal is
+  significantly better only on NFCorpus, ArguAna and FiQA.
+- PSC's mean gain over Base (+0.052, p = 0.012) equals CapCal's, at ten reranking passes per
+  query instead of two.
+- The paper does not describe its PSC setup. Ours decodes each shuffle with the authors'
+  constrained Base decoding and stores every ranking, so the aggregation can be swapped
+  offline: Borda is the main method, reciprocal rank fusion and Kemeny are reported too.
+
+Tables, including the per-dataset significance tests: `results/tables/table5/`.
+
+## Table 6 results
+
+Zephyr-7B-beta and RankZephyr on TREC DL 2019-2023, adaptive calibration, nDCG@10 with the
+authors' scorer, averaged over the five sets. Paper values in parentheses.
+
+| model | Base | CapCal |
+|---|---|---|
+| Zephyr-7B-beta | .4836 (.4835) | .5128 (.5060) |
+| RankZephyr | .7591 (.7570) | .7545 (.7530) |
+
+- The paper's conclusion reproduces: calibration helps the untrained model (+.029, paper +.023)
+  and slightly hurts RankZephyr, which was fine-tuned on permuted inputs (-.005, paper -.004).
+- The released decoder cannot score identifiers with these tokenizers, which write "1" as a
+  space token followed by the digit; every digit then maps to the space token and all
+  candidates score zero. `strip_digit_space_tokens` removes that token from the identifier
+  table before decoding (enabled per model config). The authors do not describe their fix.
+- The rerank-trained Qwen3-0.6B row of Table 6 cannot be reproduced: neither the weights nor
+  the training recipe were released. The untrained Qwen3-0.6B row is the Table 1 run.
+
+Tables: `results/tables/table6/`.
+
 ## Quick start (Snellius)
 
 ```bash
 git clone --recurse-submodules https://github.com/ipantelidis/capcal-repro.git
 cd capcal-repro
-bash environment/setup_env.sh        # once: venv + editable install + lock file
+bash environment/setup_env.sh        # once: .venv/ in the repo, pinned packages from the lock file
 source environment/activate.sh       # every session
 pytest -m "not gpu and not data"
 ```
+
+The virtual environment lives in `.venv/` (git-ignored). A second checkout, for example a git
+worktree, can reuse it with `export CAPCAL_VENV=/path/to/capcal-repro/.venv` before sourcing
+`environment/activate.sh`.
 
 Large artefacts (candidate pools, qrels, model weights) are stored under `data/`, which is
 git-ignored; their provenance and checksums are recorded in `data/MANIFEST.json`.
@@ -107,6 +162,41 @@ Slurm account in their `#SBATCH --account` line; change it to your own budget.
 Expect about 1,300 SBU for Qwen3-0.6B on MIG and 3,000 to 4,200 SBU for each 7B/8B
 model on H100.
 
+## Reproducing Table 5
+
+PSC needs Base and CapCal from the Table 1 runs of Qwen3-0.6B (adaptive), on the same queries.
+
+```bash
+# runs: one Slurm job per dataset, 10 shuffles per query; finished queries are kept on restart
+for d in dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors covid-authors \
+         climate-fever-authors nfcorpus-authors arguana-authors fiqa; do
+  DATASET=$d sbatch --job-name=table5-psc-$d --partition=gpu_mig --gpus=1 --mem=40G \
+      --cpus-per-task=8 --time=32:00:00 --export=ALL scripts/slurm/run_psc.sbatch
+done
+
+# after the jobs finish: aggregation, comparison with the paper, significance tests
+python -m reproduction.experiments.eval_psc
+python -m reproduction.experiments.table5_report --capcal-runs results/runs/table1
+```
+
+Use shorter time limits for the TREC DL sets (about 90 s per query on MIG). Expect about
+3,900 SBU for all ten datasets. `table5_report` refuses to run if PSC and the Table 1 runs
+do not cover exactly the same queries.
+
+## Reproducing Table 6
+
+```bash
+repro-download models --models zephyr-7b-beta rank-zephyr-7b   # 14.5 GB each
+D="dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors"
+python scripts/slurm/submit_table1.py --experiment table6 --models zephyr-7b-beta rank-zephyr-7b \
+    --datasets $D --variants adaptive --seconds-per-query 25
+python -m reproduction.experiments.derive_filtered --runs table6
+python -m reproduction.experiments.aggregate --experiment table6 --scorer pool --datasets $D \
+    --out results/tables/table6
+```
+
+Both models run at fp32 on H100 at about 21 s per query; the ten jobs cost about 750 SBU.
+
 ## Design choices: Tables 3 and 4, alpha ablation
 
 The authors' release fixes the placeholder, the identifiers and the alpha rule.
@@ -141,7 +231,7 @@ unless `id_scoring: sequence` is set.
 third_party/capcal_upstream/   authors' code, pinned submodule (commit 4dcba97), never modified
 src/reproduction/
   data/                        dataset registry, downloads, loaders, the authors' candidate lists
-  experiments/                 adapter around their code, runners, aggregation, filtered runs
+  experiments/                 adapter around their code, Table 1 and PSC runners, aggregation, reports
   evaluation/                  pool and standard scorers, paired significance tests
 configs/                       models (pinned revisions, Slurm resources) and experiments (one per table)
 scripts/slurm/                 job scripts and submitters

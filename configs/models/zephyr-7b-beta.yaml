@@ -1,0 +1,12 @@
+# Zephyr-7B-beta, the untrained comparison model of Table 6. fp32 -> H100.
+key: zephyr-7b-beta
+repo_id: HuggingFaceH4/zephyr-7b-beta
+revision: 892b3d7a7b1cf10c7a701c60881cd93df615734c
+params_b: 7.2
+# The released decoder cannot read this tokenizer's digits; see strip_digit_space_tokens.
+strip_digit_space_token: true
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 120G
+  cpus: 16
