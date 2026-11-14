@@ -9,7 +9,8 @@ description: >
   Qwen2.5-7B-Instruct, run through the authors' unmodified decoding code.
 upstream_commit: 4dcba975f3b1acc311ca90d551517ecfef0f3ce7
 
-models: [qwen3-0.6b, qwen3-8b, qwen2.5-7b-instruct]
+# Qwen3-1.7B and Qwen3-4B are not in the paper (RQ5: model size); their released scripts cover both.
+models: [qwen3-0.6b, qwen3-1.7b, qwen3-4b, qwen3-8b, qwen2.5-7b-instruct]
 
 datasets: [dl19, dl20, dl21, dl22, dl23, covid, climate-fever, nfcorpus, arguana, fiqa]
 

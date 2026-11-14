@@ -44,8 +44,12 @@ def test_configs_load_and_agree_on_revisions():
         cfg = load_model(key)
         assert cfg["key"] == key
         assert len(cfg["revision"]) == 40
-        assert set(exp["paper"][key]) == {"base", "capcal"}
-        assert set(exp["paper"][key]["base"]) == set(exp["datasets"])
+    # The paper reports 0.6B, 8B and Qwen2.5-7B; the 1.7B and 4B rows are our additions.
+    assert set(exp["paper"]) == {"qwen3-0.6b", "qwen3-8b", "qwen2.5-7b-instruct"}
+    assert set(exp["paper"]) <= set(exp["models"])
+    for paper in exp["paper"].values():
+        assert set(paper) == {"base", "capcal"}
+        assert set(paper["base"]) == set(exp["datasets"])
 
 
 @pytest.mark.filterwarnings("ignore")
