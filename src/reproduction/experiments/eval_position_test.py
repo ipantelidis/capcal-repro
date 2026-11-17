@@ -87,12 +87,8 @@ def query_means(ranks: dict[str, dict[int, int]]) -> dict[str, float]:
     return {q: float(np.mean([ndcg10_single(x) for x in by.values()])) for q, by in ranks.items()}
 
 
-def plot(per_pos: pd.DataFrame, models: list[str], methods: list[str], n: int, out: Path) -> None:
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
+def paper_style(plt) -> None:
+    """Serif, small type, thin axes: sized for a two-column paper."""
     plt.rcParams.update({
         "font.family": "serif",
         "font.serif": ["Linux Libertine O", "Libertinus Serif", "STIXGeneral", "DejaVu Serif"],
@@ -102,6 +98,15 @@ def plot(per_pos: pd.DataFrame, models: list[str], methods: list[str], n: int, o
         "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5,
         "ytick.major.size": 2.5, "pdf.fonttype": 42, "ps.fonttype": 42,
     })  # fmt: skip
+
+
+def plot(per_pos: pd.DataFrame, models: list[str], methods: list[str], n: int, out: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    paper_style(plt)
     fig, axes = plt.subplots(1, len(models), figsize=(7.0, 2.15), sharey=True)
     axes = np.atleast_1d(axes)
     x = np.arange(1, n + 1)

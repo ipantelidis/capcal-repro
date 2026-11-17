@@ -1,0 +1,33 @@
+# RQ6, proposal: a position prior measured on shuffled real passages, per model, against
+# CapCal's placeholder prior (reproduction.analysis.shuffle_prior). The GPU step only reads
+# shuffled lists; priors and all rankings are computed offline.
+name: rq6-prior
+description: >
+  Shuffle prior (leave-one-dataset-out) vs placeholder prior for FIRST, DebiasFirst and
+  Zephyr; subtract (CapCal form) and divide (PriDe form); evaluated on the RQ6 main runs and
+  the controlled position test.
+
+models: [first-zephyr-7b, debiasfirst-zephyr-7b, zephyr-7b-beta]
+
+shuffle:
+  datasets: [dl19, dl20, dl21, dl22, dl23]  # standard BM25 top-20 lists
+  n: 20
+  k: 10  # shuffles per query
+
+reranking:
+  pool_depth: 100
+  template: first
+  keep_top: 30
+  max_length: 8192
+  seed: 42
+
+# Offline evaluation: which runs are re-ranked, and which shuffle dataset is held out for each.
+evaluation:
+  alpha: adaptive  # for base-vs-subtract comparability with one-step CapCal
+  main:
+    runs: rq6-exact
+    variant: first-adaptive
+    datasets: {dl19-qrels: dl19, dl20-qrels: dl20, dl21: dl21, dl22-authors: dl22, dl23-authors: dl23}
+  position:
+    runs: rq6-position
+    datasets: {dl19: dl19, dl20: dl20, dl21: dl21, dl22: dl22, dl23: dl23}
