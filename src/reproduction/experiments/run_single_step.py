@@ -131,8 +131,9 @@ def main(argv: list[str] | None = None) -> int:
                         "first_token": out["first_token"],
                         "alpha": out["capcal"].alpha,
                         "entropy": out["capcal"].entropy,
-                        "real": {str(k): round(v, 6) for k, v in out["real"].items()},
-                        "prior": {str(k): round(v, 6) for k, v in out["prior"].items()},
+                        # Full precision: rounding ties the tail and breaks offline re-ranking.
+                        "real": {str(k): v for k, v in out["real"].items()},
+                        "prior": {str(k): v for k, v in out["prior"].items()},
                         "seconds": round(time.perf_counter() - t0, 3),
                     }
                 )

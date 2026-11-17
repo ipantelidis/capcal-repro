@@ -1,0 +1,35 @@
+# RQ6 main runs again, first-adaptive only, with letter probabilities stored at full precision
+# (rq6 rounded them to 6 decimals, which ties the tail and breaks offline re-ranking).
+# RQ6: CapCal against training-time debiasing. FIRST and DebiasFirst rank from the first
+# identifier token over letters; this experiment evaluates the four Zephyr-based models that
+# way (reproduction.reranking.single_step), with a one-step CapCal on top.
+#
+# Neither paper reports numbers for this exact setting (one window of 20 over our candidate
+# lists), so there is no paper block.
+name: rq6-exact
+description: >
+  Single-step ranking (FIRST reader) and one-step CapCal on TREC DL 2019-2023 for Zephyr,
+  RankZephyr, FIRST and DebiasFirst.
+
+models: [first-zephyr-7b, debiasfirst-zephyr-7b, zephyr-7b-beta]
+
+datasets: [dl19-qrels, dl20-qrels, dl21, dl22-authors, dl23-authors]
+
+reranking:
+  pool_depth: 100
+  depth: 20
+  max_length: 8192
+  placeholder: "This is a placeholder passage for bias testing"
+  seed: 42
+  num_queries: null
+
+# template: first = the DebiasFirst prompt through the model's chat template (main result);
+#           capcal = the authors' RankLLM prompt with literal role tags and letter labels.
+# keep_top: their reader keeps the 30 most likely tokens; letters outside get no score.
+variants:
+  first-adaptive:  {template: first,  alpha: adaptive, keep_top: 30}
+
+evaluation:
+  k_values: [1, 3, 5, 10]
+  measures: [nDCG@1, nDCG@5, nDCG@10, MAP(rel=2), MRR@10]
+  scorers: [standard, pool]
