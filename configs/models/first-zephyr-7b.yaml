@@ -1,0 +1,12 @@
+# FIRST (Reddy et al., EMNLP 2024): Zephyr-7B fine-tuned for listwise reranking from the first
+# output token over letter identifiers. The starting point of DebiasFirst. fp32 -> H100.
+key: first-zephyr-7b
+repo_id: rryisthebest/First_Model
+revision: 64eba9b83c174439d2b6f5d333fbb822b38d73a7
+params_b: 7.2
+strip_digit_space_token: true
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 120G
+  cpus: 16
