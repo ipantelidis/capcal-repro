@@ -50,6 +50,7 @@ from reproduction.experiments.upstream import (
     strip_digit_space_tokens,
     to_base_query,
     upstream_commit,
+    use_bare_label_tokens,
 )
 from reproduction.reranking.extended import make_experiment
 from reproduction.utils import get_logger, write_json, write_jsonl
@@ -463,6 +464,9 @@ def main(argv: list[str] | None = None) -> int:
         if model_cfg.get("strip_digit_space_token"):
             changed = strip_digit_space_tokens(experiment)
             log.info("removed the leading space token from %d identifier entries", changed)
+            relabelled = use_bare_label_tokens(experiment)
+            if relabelled:
+                log.info("switched %d letter labels to their bare tokens", relabelled)
 
         try:
             out = run_variant(

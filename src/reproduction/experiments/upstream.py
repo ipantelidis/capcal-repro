@@ -183,6 +183,36 @@ def strip_digit_space_tokens(experiment) -> int:
     return changed
 
 
+def use_bare_label_tokens(experiment) -> int:
+    """Make the extended class score the letter token that follows ``[`` in the prompt.
+
+    Llama-style tokenizers encode a lone letter as its space-prefixed token (``▁A``), which is
+    what ``tokenizer.encode(label)`` returns and what the extended class stores in
+    ``label_tokens``. Inside ``[A]`` the prompt holds the bare token ``A`` instead, so scoring
+    ``▁A`` after ``[`` would measure the wrong token. For every label whose token sequence is
+    a single space-prefixed token, or a space token followed by the bare token, this swaps in
+    the bare token. Returns the number of labels changed; 0 when the class has no labels or
+    the tokenizer already uses bare tokens (Qwen).
+    """
+    table = getattr(experiment, "label_tokens", None)
+    if not table:
+        return 0
+    tokenizer = experiment.tokenizer
+    changed = 0
+    for label, ids in table.items():
+        pieces = tokenizer.convert_ids_to_tokens(ids)
+        text = tokenizer.decode(ids, skip_special_tokens=False).strip()
+        bare = tokenizer.convert_tokens_to_ids(text) if text else None
+        if bare is None or bare == tokenizer.unk_token_id or [bare] == list(ids):
+            continue
+        if (len(ids) == 1 and pieces[0].startswith("▁")) or (
+            len(ids) == 2 and not pieces[0].strip("▁") and ids[1] == bare
+        ):
+            table[label] = [bare]
+            changed += 1
+    return changed
+
+
 def identifiers_to_positions(identifiers: list[int], n: int) -> list[int]:
     """Their ranking (1-based identifiers, best first) -> 0-based candidate positions.
 
