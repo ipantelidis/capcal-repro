@@ -1,0 +1,4 @@
+model,TV placeholder,TV shuffle (arithmetic),TV shuffle (geometric),top shuffle letters,top placeholder letters
+first-zephyr-7b,0.4537171583403246,0.08681759390223993,0.44447364407868195,"A 0.09, B 0.08, C 0.06","A 0.33, B 0.16, D 0.09"
+debiasfirst-zephyr-7b,0.2184775728049793,0.034364861199303584,0.13752214595896275,"S 0.06, B 0.06, T 0.05","K 0.11, J 0.09, A 0.09"
+zephyr-7b-beta,0.4562446515707965,0.7066949585523523,0.947709042340562,"B 0.76, D 0.03, C 0.03","M 0.23, S 0.13, P 0.12"
