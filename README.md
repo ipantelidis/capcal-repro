@@ -25,7 +25,7 @@ Course project for *Information Retrieval 2* (MSc AI, University of Amsterdam, 2
 | model size: Qwen3-1.7B and Qwen3-4B added to Table 1 (not in the paper) | done |
 | Table 5 (comparison with PSC) | done |
 | Table 6 (Zephyr and RankZephyr) | done; the rerank-trained Qwen3-0.6B row is not reproducible |
-| extension | planned |
+| RQ6: CapCal on single-token rerankers (FIRST, DebiasFirst), position test, shuffle prior | done |
 | report (acmart, 10 pages) | planned |
 
 ## Table 1 results
@@ -293,18 +293,125 @@ python -m reproduction.analysis.position_bias --shuffles-root results/runs/table
 Outputs (heatmaps, mean rank per position, summary tables): `results/tables/rq3/<model>/`.
 CapCal on the five DL sets costs about 900 SBU on MIG.
 
+## CapCal and training-time debiasing (RQ6)
+
+FIRST (Reddy et al., 2024) and DebiasFirst (Qiao et al., 2026) are Zephyr-based rerankers that
+rank from a single token: the probabilities of the identifier letters right after `[`.
+DebiasFirst is FIRST retrained to remove position bias. Both are public checkpoints
+(`first-zephyr-7b`, `debiasfirst-zephyr-7b`), so CapCal can be tested on a model that is
+already debiased, in two forms:
+
+- **full decoding**: the authors' decoder with letter identifiers (`rq6-decoding`, Arthur's
+  extended decoder; Zephyr tokenizers need the bare-letter fix in `use_bare_label_tokens`);
+- **single step**: their own reader (`reproduction.reranking.single_step`), re-implemented from
+  the DebiasFirst release, with CapCal applied once to the letter distribution
+  (`p - alpha (prior - 1/N)`, `rq6`).
+
+Pool nDCG@10, TREC DL 2019-2023 means, paired t-tests over queries with Holm across datasets
+and over the five dataset means:
+
+| model | full decoding Base / CapCal | single step Base / one-step CapCal |
+|---|---|---|
+| FIRST | .7402 / .7405 (p = .84) | .7335 / .6153 (p = .003, 5/5 datasets) |
+| DebiasFirst | .7526 / .7517 (p = .55) | .7547 / .7150 (p = .002, 4/5 datasets) |
+
+Full decoding: no significant effect on either model, as for RankZephyr in Table 6. Single step:
+CapCal hurts both, the less debiased one three times more.
+
+**Why.** CapCal reads the bias from a prompt whose passages are all the same placeholder.
+FIRST's placeholder prior puts 33% on A, but on real passages FIRST picks A first in only 16%
+of the lists where A is not relevant; the prior overstates the bias and the subtraction
+reverses the ranking. The tail of a single-step distribution is near zero, so
+`p - alpha (prior - 1/N)` orders it by the prior for any alpha > 0.
+
+**Controlled position test** (`reproduction.analysis.position_test`, the design of DebiasFirst
+Sec. 6): one relevant passage and 19 BM25 passages judged non-relevant, the relevant one moved
+through positions 1-20; 163 DL queries. nDCG@10 of the relevant passage, mean over positions,
+and the gap between the best and the worst position:
+
+| model | single step | + one-step CapCal | + shuffle prior, divide |
+|---|---|---|---|
+| FIRST | .822 (gap .147) | .807 (.084) | .838 (.071) |
+| DebiasFirst | .866 (.044) | .847 (.112) | .867 (.025) |
+| Zephyr-7B-beta | .393 (.828) | .361 (.887) | .459 (.343) |
+
+DebiasFirst is flat across positions, which reproduces the claim of its paper on our data.
+Untrained Zephyr in single-step mode prefers the letter B (first in 73% of lists where B is not
+relevant, likely copied from the prompt example "[B] > [A]"); the placeholder prior does not
+show B at all, so CapCal cannot remove that bias.
+
+**Shuffle prior** (`reproduction.analysis.shuffle_prior`). The bias is measured on real
+passages instead: every BM25 top-20 list is shuffled 10 times, the letter probabilities are
+averaged, and the prior for a dataset is estimated on the other four (no relevance labels
+used). Two corrections: CapCal's subtraction, and division as in PriDe (Zheng et al., ICLR
+2024).
+
+Pool nDCG@10, means over the five DL sets and over the five BEIR sets of Table 1 (500-query
+sample; the BEIR prior is transferred from the DL shuffles, no BEIR shuffles were run):
+
+| model | sets | Base | one-step CapCal | shuffle, subtract | shuffle, divide | placeholder, divide |
+|---|---|---|---|---|---|---|
+| FIRST | DL | .7335 | .6153 | .6450 | .7429 | .7429 |
+| FIRST | BEIR | .4366 | .3175 | .3464 | .3914 | .3889 |
+| DebiasFirst | DL | .7547 | .7150 | .7267 | .7529 | .7544 |
+| DebiasFirst | BEIR | .3277 | .3226 | .3095 | .3220 | .3338 |
+| Zephyr-7B-beta | DL | .5167 | .4972 | .4932 | .5440 | .5118 |
+| Zephyr-7B-beta | BEIR | .3256 | .3628 | .2525 | .2291 | .3691 |
+
+On DL, division is the only correction that does not hurt: shuffle-divide is not significantly
+different from Base for any model, significantly better than one-step CapCal for FIRST (+.128,
+p = .002) and DebiasFirst (+.038, p = .002), and it halves FIRST's and Zephyr's position gaps
+(table above). On BEIR every correction loses for FIRST (shuffle-divide -.045), division is
+neutral for DebiasFirst, and the shuffle prior hurts Zephyr while the placeholder prior helps.
+Over all ten sets no variant beats Base: shuffle-divide FIRST -.018 (p = .14, 4/10 datasets),
+DebiasFirst -.004 (p = .01, 2/10), Zephyr -.035 (p = .19, 7/10); placeholder-divide -.019,
++.003, +.019 (none significant). The BEIR letter distributions are far less peaked (top letter
+.5-.7 against .8-.9 on DL), so dividing by a prior that puts 76% on one letter (Zephyr) reorders
+the top of the list, not only its tail; this reading is inferred, not tested. The ablation
+(`main_ablation.csv`) shows that the correction form matters most: subtraction hurts at every
+strength alpha in {0.25, 0.5, 1.0} with either prior; division with either prior stays within
+.02 of Base for FIRST and DebiasFirst; the shuffle prior matters where the placeholder prior is
+wrong (Zephyr's B bias on DL) and should be estimated on the target collection.
+
+```bash
+repro-download models --models first-zephyr-7b debiasfirst-zephyr-7b           # 14.5 GB each
+D="dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors"
+python scripts/slurm/submit_table1.py --experiment rq6-decoding --models first-zephyr-7b \
+    debiasfirst-zephyr-7b --variants alpha-ids --seconds-per-query 25               # ~700 SBU
+for m in first-zephyr-7b debiasfirst-zephyr-7b zephyr-7b-beta; do                  # ~20 SBU each
+  MODEL=$m EXPERIMENT=rq6-exact DATASET="$D" sbatch --job-name=rq6-$m --partition=gpu_h100 \
+      --gpus=1 --mem=120G --cpus-per-task=16 --time=00:20:00 --export=ALL scripts/slurm/run_single_step.sbatch
+  MODEL=$m EXPERIMENT=rq6-exact EXTRA="--num-queries 500" \
+      DATASET="covid-authors climate-fever-authors nfcorpus-authors arguana-authors fiqa" \
+      sbatch --job-name=rq6-beir-$m --partition=gpu_h100 --gpus=1 --mem=120G --cpus-per-task=16 \
+      --time=01:30:00 --export=ALL scripts/slurm/run_single_step.sbatch                # ~280 SBU each
+  MODEL=$m sbatch --job-name=pos-$m --partition=gpu_h100 --gpus=1 --mem=120G --cpus-per-task=16 \
+      --time=01:00:00 --export=ALL scripts/slurm/run_position_test.sbatch            # ~120 SBU each
+  MODEL=$m sbatch --job-name=prior-$m --partition=gpu_h100 --gpus=1 --mem=120G --cpus-per-task=16 \
+      --time=01:00:00 --export=ALL scripts/slurm/run_shuffle_prior.sbatch            # ~120 SBU each
+done
+python -m reproduction.evaluation.significance --runs rq6-decoding --model first-zephyr-7b --variant alpha-ids
+python -m reproduction.experiments.eval_position_test
+python -m reproduction.experiments.eval_shuffle_prior
+```
+
+Tables: `results/tables/rq6-decoding-significance/`, `rq6-significance/`, `rq6-position/`,
+`rq6-prior/`. Figures: `results/figures/rq6-position/`, `results/figures/rq6-prior/`.
+
 ## Repository layout
 
 ```
 third_party/capcal_upstream/   authors' code, pinned submodule (commit 4dcba97), never modified
 src/reproduction/
   data/                        dataset registry, downloads, loaders, the authors' candidate lists
-  experiments/                 adapter around their code, Table 1 and PSC runners, aggregation, reports
+  experiments/                 adapter around their code, runners (Table 1, PSC, single step, position test, shuffles), reports
+  reranking/                   extended decoder (letters, alpha variants) and the single-step reader with one-step CapCal
+  analysis/                    position bias on shuffles, controlled position test, shuffle prior
   evaluation/                  pool and standard scorers, paired significance tests
 configs/                       models (pinned revisions, Slurm resources) and experiments (one per table)
 scripts/slurm/                 job scripts and submitters
 tests/                         unit tests; `gpu` and `data` markers for the heavier ones
-results/tables/                aggregated tables (raw runs under results/runs are git-ignored)
+results/tables/, figures/      aggregated tables and paper figures (raw runs under results/runs are git-ignored)
 ```
 
 `docs/` holds the working notes and the reproduction log; it is git-ignored.
