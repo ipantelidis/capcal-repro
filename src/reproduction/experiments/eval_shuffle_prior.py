@@ -31,6 +31,7 @@ from reproduction.analysis.position_test import (
     rank_of,
 )
 from reproduction.analysis.shuffle_prior import (
+    ABLATION,
     ESTIMATORS,
     METHODS,
     estimate_prior,
@@ -94,14 +95,23 @@ def shuffle_priors(priors: dict, held_out: str) -> dict[str, dict[int, float]]:
 
 
 # ---------------------------------------------------------------------------- main runs
+def main_specs(alpha) -> list[tuple[str, str, object]]:
+    """``(name, method, alpha)`` of the compared methods, then the ablation variants."""
+    return [(m, m, alpha) for m in METHODS] + list(ABLATION)
+
+
 def eval_main(cfg: dict, model: str, priors: dict, n: int, alpha) -> tuple[pd.DataFrame, list]:
-    """Per-dataset pool nDCG@10 of every method on the RQ6 main runs."""
+    """Per-dataset pool nDCG@10 of every method (and ablation variant) on the main runs."""
     ev = cfg["evaluation"]["main"]
     measures = _measures(["nDCG@10"])
     root = paths.results_root() / "runs" / ev["runs"]
+    specs = main_specs(alpha)
     rows, mismatches = [], []
     for dataset, held_out in ev["datasets"].items():
         run_dir = root / model / dataset / ev["variant"] / "seed42"
+        if not (run_dir / "rankings.jsonl").exists():
+            log.warning("%s: no run for %s, skipped", model, dataset)
+            continue
         recs = {
             r["query_id"]: r
             for r in map(json.loads, (run_dir / "rankings.jsonl").read_text().splitlines())
@@ -109,50 +119,51 @@ def eval_main(cfg: dict, model: str, priors: dict, n: int, alpha) -> tuple[pd.Da
         instances = [i for i in load_instances(dataset, depth=100, top_k=n) if i.query_id in recs]
         sp = shuffle_priors(priors, held_out)
         scores = {}
-        for method in METHODS:
+        for name, method, a in specs:
             orders = []
             for inst in instances:
                 r = recs[inst.query_id]
                 ranking = rank_with(
                     method, _ints(r["real"]), len(inst), placeholder_prior=_ints(r["prior"]),
-                    shuffle_priors=sp, alpha=alpha,
+                    shuffle_priors=sp, alpha=a,
                 )  # fmt: skip
                 stored = {"base": "base_identifiers", "placeholder": "capcal_identifiers"}
-                if method in stored and ranking.order != r[stored[method]]:
-                    mismatches.append((model, dataset, method, inst.query_id))
+                if name in stored and ranking.order != r[stored[name]]:
+                    mismatches.append((model, dataset, name, inst.query_id))
                 orders.append(identifiers_to_positions(ranking.order, len(inst)))
             pq = per_query_metrics(instances, orders, measures=measures, pool="candidates")
-            scores[method] = np.array([pq[i.query_id]["nDCG@10"] for i in instances])
-        for method in METHODS:
-            row = {"model": model, "dataset": dataset, "method": method,
-                   "queries": len(instances), "nDCG@10": float(scores[method].mean())}  # fmt: skip
-            if method != "base":
-                t = paired_test(scores["base"], scores[method])
+            scores[name] = np.array([pq[i.query_id]["nDCG@10"] for i in instances])
+        for name, _, _ in specs:
+            row = {"model": model, "dataset": dataset, "method": name,
+                   "queries": len(instances), "nDCG@10": float(scores[name].mean())}  # fmt: skip
+            if name != "base":
+                t = paired_test(scores["base"], scores[name])
                 row.update(delta=t["delta"], p=t["p"])
             rows.append(row)
     table = pd.DataFrame(rows)
-    for method in METHODS[1:]:
-        mask = (table.model == model) & (table.method == method)
+    for name, _, _ in specs[1:]:
+        mask = (table.model == model) & (table.method == name)
         table.loc[mask, "p_holm"] = holm(table.loc[mask, "p"].tolist())
     return table, mismatches
 
 
-def main_summary(table: pd.DataFrame) -> pd.DataFrame:
-    """Per model and method: mean over datasets and the paired test over dataset means."""
+def main_summary(table: pd.DataFrame, names: list[str]) -> pd.DataFrame:
+    """Per model and method: mean over datasets, paired tests over dataset means."""
     rows = []
     for model in table.model.unique():
         t = table[table.model == model]
         base = t[t.method == "base"].set_index("dataset")["nDCG@10"]
-        place = t[t.method == "placeholder"].set_index("dataset")["nDCG@10"]
-        for method in METHODS:
-            vals = t[t.method == method].set_index("dataset")["nDCG@10"].loc[base.index]
-            row = {"model": model, "method": method, "mean nDCG@10": float(vals.mean())}
-            if method != "base":
+        place = t[t.method == "placeholder"].set_index("dataset")["nDCG@10"].loc[base.index]
+        for name in names:
+            vals = t[t.method == name].set_index("dataset")["nDCG@10"].loc[base.index]
+            row = {"model": model, "method": name, "datasets": len(vals),
+                   "mean nDCG@10": float(vals.mean())}  # fmt: skip
+            if name != "base":
                 tb = paired_test(base.to_numpy(), vals.to_numpy())
                 row.update({"vs base": tb["delta"], "p vs base": tb["p"],
-                            "datasets sig. (Holm)": int((t[t.method == method].p_holm < 0.05).sum())})  # fmt: skip
-            if method.startswith("shuffle"):
-                tp = paired_test(place.loc[base.index].to_numpy(), vals.to_numpy())
+                            "datasets sig. (Holm)": int((t[t.method == name].p_holm < 0.05).sum())})  # fmt: skip
+            if name not in ("base", "placeholder"):
+                tp = paired_test(place.to_numpy(), vals.to_numpy())
                 row.update({"vs placeholder": tp["delta"], "p vs placeholder": tp["p"]})
             rows.append(row)
     return pd.DataFrame(rows)
@@ -304,7 +315,10 @@ def main(argv: list[str] | None = None) -> int:
         main_root = paths.results_root() / "runs" / ev["main"]["runs"] / model
         for dataset in ev["main"]["datasets"]:
             f = main_root / dataset / ev["main"]["variant"] / "seed42" / "rankings.jsonl"
-            placeholder += [_ints(json.loads(line)["prior"]) for line in f.read_text().splitlines()]
+            if f.exists():  # the DL runs are enough for the figure; BEIR runs may still be pending
+                placeholder += [
+                    _ints(json.loads(line)["prior"]) for line in f.read_text().splitlines()
+                ]
         place_mean = estimate_prior(placeholder, n, "arithmetic")
         for i in range(1, n + 1):
             prior_rows.append(
@@ -335,20 +349,23 @@ def main(argv: list[str] | None = None) -> int:
             "%d rankings differ from the stored ones, e.g. %s", len(mismatches), mismatches[:3]
         )
     main_table = pd.concat(main_tables, ignore_index=True)
-    summary = main_summary(main_table)
+    summary = main_summary(main_table, list(METHODS))
+    ablation = main_summary(main_table, ["base", *(name for name, _, _ in ABLATION)])
     bias = pd.DataFrame(bias_rows)
     pos_sum = pd.DataFrame(pos_summary)
     pd.DataFrame(prior_rows).to_csv(table_dir / "priors.csv", index=False)
     bias.to_csv(table_dir / "prior_bias.csv", index=False)
     main_table.to_csv(table_dir / "main_per_dataset.csv", index=False)
     summary.to_csv(table_dir / "main_summary.csv", index=False)
+    ablation.to_csv(table_dir / "main_ablation.csv", index=False)
     pd.DataFrame(pos_rows).to_csv(table_dir / "position_per_position.csv", index=False)
     pos_sum.to_csv(table_dir / "position_summary.csv", index=False)
     cols = ["model", "method", "mean", "spread", "worst_position", "best_position",
             "friedman_p", "delta_vs_base", "p_vs_base"]  # fmt: skip
     text = "\n\n".join([
         "### Priors: distance from uniform (total variation)\n\n" + bias.round(3).to_markdown(index=False),
-        "### RQ6 main runs, pool nDCG@10, mean over DL19-DL23\n\n" + summary.round(4).to_markdown(index=False),
+        "### RQ6 main runs, pool nDCG@10, mean over datasets\n\n" + summary.round(4).to_markdown(index=False),
+        "### Ablation: prior vs correction (main runs)\n\n" + ablation.round(4).to_markdown(index=False),
         "### Controlled position test, nDCG@10 of the relevant passage\n\n"
         + pos_sum[cols].round(4).to_markdown(index=False),
         f"Stored-ranking mismatches (base / placeholder recomputed): {len(mismatches)}",

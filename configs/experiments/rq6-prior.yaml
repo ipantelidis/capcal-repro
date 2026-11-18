@@ -27,7 +27,11 @@ evaluation:
   main:
     runs: rq6-exact
     variant: first-adaptive
-    datasets: {dl19-qrels: dl19, dl20-qrels: dl20, dl21: dl21, dl22-authors: dl22, dl23-authors: dl23}
+    # value = shuffle dataset held out when estimating the prior; "all" = prior from every DL set
+    # (the BEIR sets never enter the prior, so they test transfer across domains).
+    datasets: {dl19-qrels: dl19, dl20-qrels: dl20, dl21: dl21, dl22-authors: dl22, dl23-authors: dl23,
+               covid-authors: all, climate-fever-authors: all, nfcorpus-authors: all,
+               arguana-authors: all, fiqa: all}
   position:
     runs: rq6-position
     datasets: {dl19: dl19, dl20: dl20, dl21: dl21, dl22: dl22, dl23: dl23}

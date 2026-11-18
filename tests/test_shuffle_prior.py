@@ -80,6 +80,9 @@ def test_rank_with_dispatches_to_the_right_prior():
     assert rank_with("placeholder", real, 3, **kw).order == [1, 2, 3]  # flat prior: no change
     assert rank_with("shuffle-subtract", real, 3, **kw).order[0] == 2  # A pushed down
     assert rank_with("shuffle-divide", real, 3, **kw).order[0] == 2
+    assert rank_with("placeholder-divide", real, 3, **kw).order == [1, 2, 3]  # flat prior
+    kw["placeholder_prior"] = peaked
+    assert rank_with("placeholder-divide", real, 3, **kw).order[0] == 2
     with pytest.raises(ValueError):
         rank_with("other", real, 3, **kw)
 

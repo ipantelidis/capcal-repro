@@ -116,6 +116,7 @@ def rank_with(
     ``base``: their reader. ``placeholder``: one-step CapCal (placeholder prior, subtract).
     ``shuffle-subtract``: the same correction with the arithmetic shuffle prior.
     ``shuffle-divide``: PriDe's correction with the geometric shuffle prior.
+    ``placeholder-divide``: PriDe's correction with the placeholder prior (ablation).
     """
     real = dict(real)
     if method == "base":
@@ -126,7 +127,15 @@ def rank_with(
         return rank_identifiers(real, n, prior=dict(shuffle_priors["arithmetic"]), alpha=alpha)
     if method == "shuffle-divide":
         return rank_divide(real, n, shuffle_priors["geometric"])
+    if method == "placeholder-divide":  # ablation: CapCal's per-query prior, PriDe's correction
+        return rank_divide(real, n, placeholder_prior)
     raise ValueError(f"unknown method {method!r}")
 
 
 METHODS = ("base", "placeholder", "shuffle-subtract", "shuffle-divide")
+# Ablation on the main runs: is it the prior or the correction that matters? (name, method, alpha)
+ABLATION = (
+    ("placeholder-divide", "placeholder-divide", None),
+    *((f"placeholder-subtract a={a}", "placeholder", a) for a in (0.25, 0.5, 1.0)),
+    *((f"shuffle-subtract a={a}", "shuffle-subtract", a) for a in (0.25, 0.5, 1.0)),
+)

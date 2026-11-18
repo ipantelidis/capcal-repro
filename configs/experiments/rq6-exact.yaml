@@ -13,7 +13,9 @@ description: >
 
 models: [first-zephyr-7b, debiasfirst-zephyr-7b, zephyr-7b-beta]
 
-datasets: [dl19-qrels, dl20-qrels, dl21, dl22-authors, dl23-authors]
+# BEIR sets: 500-query sample (seed 42) as in Table 1, via --num-queries 500.
+datasets: [dl19-qrels, dl20-qrels, dl21, dl22-authors, dl23-authors,
+           covid-authors, climate-fever-authors, nfcorpus-authors, arguana-authors, fiqa]
 
 reranking:
   pool_depth: 100
