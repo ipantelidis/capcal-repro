@@ -174,11 +174,20 @@ python scripts/slurm/submit_table1.py --models qwen3-8b --datasets $D --variants
 python scripts/slurm/submit_table1.py --models qwen2.5-7b-instruct --datasets $D --variants adaptive \
     --num-queries 500 --seconds-per-query 31
 
+# Five seeds across all ten datasets for each Qwen model reported in the paper.
+# Each array has 50 tasks (10 datasets x 5 seeds), capped at 3 concurrent tasks.
+mkdir -p logs/slurm
+sbatch scripts/slurm/table1_qwen3-0.6b_5seeds.sbatch
+sbatch scripts/slurm/table1_qwen3-8b_5seeds.sbatch
+sbatch scripts/slurm/table1_qwen2.5-7b-instruct_5seeds.sbatch
+
 # 3. after the jobs finish: DL22/DL23 query filters, tables, significance tests
 python -m reproduction.experiments.derive_filtered
-python -m reproduction.experiments.aggregate --experiment table1 --scorer pool \
-    --datasets dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors covid-authors \
-    climate-fever-authors nfcorpus-authors arguana-authors fiqa --out results/tables/table1-exact
+for seed in 1 2 3 4 5; do
+  python -m reproduction.experiments.aggregate --experiment table1 --scorer pool --seed "$seed" \
+      --datasets dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors covid-authors \
+      climate-fever-authors nfcorpus-authors arguana-authors fiqa --out results/tables/table1-exact
+done
 python -m reproduction.evaluation.significance --model qwen3-8b --variant adaptive
 ```
 
