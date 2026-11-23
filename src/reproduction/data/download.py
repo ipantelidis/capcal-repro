@@ -37,6 +37,8 @@ MODELS: dict[str, str] = {
     "qwen3-4b": "Qwen/Qwen3-4B",
     "qwen3-8b": "Qwen/Qwen3-8B",
     "qwen2.5-7b-instruct": "Qwen/Qwen2.5-7B-Instruct",
+    "zephyr-7b-beta": "HuggingFaceH4/zephyr-7b-beta",
+    "rank-zephyr-7b": "castorini/rank_zephyr_7b_v1_full",
 }
 
 # Only weights in safetensors format plus tokenizer/config files; skips duplicate

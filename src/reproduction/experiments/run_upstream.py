@@ -47,6 +47,7 @@ from reproduction.experiments.upstream import (
     build_experiment_config,
     identifiers_to_positions,
     load_upstream,
+    strip_digit_space_tokens,
     to_base_query,
     upstream_commit,
 )
@@ -459,6 +460,9 @@ def main(argv: list[str] | None = None) -> int:
             experiment.model, experiment.tokenizer, experiment.resolved_device = loaded
             experiment.use_vllm = False
             experiment.pre_cache_token_ids()
+        if model_cfg.get("strip_digit_space_token"):
+            changed = strip_digit_space_tokens(experiment)
+            log.info("removed the leading space token from %d identifier entries", changed)
 
         try:
             out = run_variant(

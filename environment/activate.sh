@@ -25,7 +25,7 @@ if command -v module >/dev/null 2>&1; then
 fi
 
 # --- virtual environment -------------------------------------------------------------
-export CAPCAL_VENV="${CAPCAL_VENV:-${HOME}/venvs/capcal}"
+export CAPCAL_VENV="${CAPCAL_VENV:-${CAPCAL_REPO_ROOT}/.venv}"
 if [[ -f "${CAPCAL_VENV}/bin/activate" ]]; then
   # shellcheck disable=SC1091
   source "${CAPCAL_VENV}/bin/activate"
@@ -54,5 +54,8 @@ fi
 # --- reproducibility knobs ------------------------------------------------------------
 export PYTHONHASHSEED="${PYTHONHASHSEED:-0}"
 export CUBLAS_WORKSPACE_CONFIG="${CUBLAS_WORKSPACE_CONFIG:-:4096:8}"
+
+# Import this checkout's package, whichever venv is active (worktrees share one).
+export PYTHONPATH="${CAPCAL_REPO_ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 
 echo "[capcal] repo=${CAPCAL_REPO_ROOT} data=${CAPCAL_DATA_ROOT} python=$(command -v python)"
