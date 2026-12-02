@@ -22,6 +22,7 @@ Course project for *Information Retrieval 2* (MSc AI, University of Amsterdam, 2
 | environment, data and model acquisition | done |
 | adapter around the authors' code, faithfulness check | done |
 | Table 1 (main results, three models, ten datasets) | done |
+| model size: Qwen3-1.7B and Qwen3-4B added to Table 1 (not in the paper) | done |
 | Table 5 (comparison with PSC) | done |
 | Table 6 (Zephyr and RankZephyr) | done; the rerank-trained Qwen3-0.6B row is not reproducible |
 | extension | planned |
@@ -35,6 +36,8 @@ sets (in-domain) and the five BEIR sets (out-of-domain). Paper values in parenth
 | model | Base in-domain | CapCal in-domain | Base out-of-domain | CapCal out-of-domain |
 |---|---|---|---|---|
 | Qwen3-0.6B | .4935 (.4985) | .5517 (.5493) | .2968 (.2969) | .3441 (.3560) |
+| Qwen3-1.7B | .5552 | .5890 | .3420 | .3528 |
+| Qwen3-4B | .6900 | .6914 | .4346 | .4114 |
 | Qwen3-8B | .6655 (.6675) | .6868 (.6870) | .4061 (.4061) | .4174 (.4177) |
 | Qwen2.5-7B-Instruct | .6592 (.6603) | .6633 (.6623) | .3891 (.3950) | .4069 (.4157) |
 
@@ -44,6 +47,7 @@ sets (in-domain) and the five BEIR sets (out-of-domain). Paper values in parenth
 - With BM25 pools and standard evaluation the gains are about half as large, and
   Qwen2.5-7B is no longer significant.
 - ArguAna's large gain depends on keeping each query's own document in the pool.
+- Qwen3-1.7B and Qwen3-4B are our additions; the paper reports only 0.6B and 8B.
 
 Per-dataset tables: `results/tables/table1-exact/` (authors' setup),
 `results/tables/table1/` (standard setup), `results/tables/table1-significance/`.
@@ -59,6 +63,28 @@ Per-dataset tables: `results/tables/table1-exact/` (authors' setup),
 
 Climate-FEVER, ArguAna and FiQA are sampled to 500 queries with `random.sample` after
 seeding with 42, as their scripts do.
+
+## Model size
+
+The paper's claim that "the gain shrinks with model size" rests on two Qwen3 sizes. Adding
+Qwen3-1.7B and Qwen3-4B shows that it does not shrink smoothly:
+
+| model | mean gain over ten datasets | 95% interval | p |
+|---|---|---|---|
+| Qwen3-0.6B | +0.053 | +0.033 to +0.075 | 0.001 |
+| Qwen3-1.7B | +0.022 | +0.008 to +0.036 | 0.015 |
+| Qwen3-4B | -0.011 | -0.025 to +0.001 | 0.15 |
+| Qwen3-8B | +0.016 | +0.010 to +0.024 | 0.002 |
+
+![CapCal gain by Qwen3 model size](results/figures/rq5/gain_vs_size.png)
+
+- Qwen3-4B is the strongest baseline of the four, above 8B on both averages, and CapCal does
+  not help it: no gain in-domain, -0.023 out-of-domain, significant only on ArguAna (-0.059).
+- The authors' released fixed-strength script for Qwen3-4B sets the calibration strength to 0.
+- Qwen3-1.7B runs on MIG ran out of memory on long ArguAna prompts; ArguAna and NFCorpus for
+  1.7B were rerun on H100 with no failed queries.
+
+Figure: `python scripts/plots/gain_vs_size.py` (reads the runs, writes `results/figures/rq5/`).
 
 ## Table 5 results
 
@@ -148,13 +174,25 @@ python scripts/slurm/submit_table1.py --models qwen3-8b --datasets $D --variants
 python scripts/slurm/submit_table1.py --models qwen2.5-7b-instruct --datasets $D --variants adaptive \
     --num-queries 500 --seconds-per-query 31
 
+# Five seeds across all ten datasets for each Qwen model reported in the paper.
+# Each array has 50 tasks (10 datasets x 5 seeds), capped at 3 concurrent tasks.
+mkdir -p logs/slurm
+sbatch scripts/slurm/table1_qwen3-0.6b_5seeds.sbatch
+sbatch scripts/slurm/table1_qwen3-8b_5seeds.sbatch
+sbatch scripts/slurm/table1_qwen2.5-7b-instruct_5seeds.sbatch
+
 # 3. after the jobs finish: DL22/DL23 query filters, tables, significance tests
 python -m reproduction.experiments.derive_filtered
-python -m reproduction.experiments.aggregate --experiment table1 --scorer pool \
-    --datasets dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors covid-authors \
-    climate-fever-authors nfcorpus-authors arguana-authors fiqa --out results/tables/table1-exact
+for seed in 1 2 3 4 5; do
+  python -m reproduction.experiments.aggregate --experiment table1 --scorer pool --seed "$seed" \
+      --datasets dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors covid-authors \
+      climate-fever-authors nfcorpus-authors arguana-authors fiqa --out results/tables/table1-exact
+done
 python -m reproduction.evaluation.significance --model qwen3-8b --variant adaptive
 ```
+
+For Qwen3-1.7B use `--partition gpu_mig --seconds-per-query 45`, but run ArguAna on H100: its
+prompts exceed the 20 GB of a MIG slice. Qwen3-4B needs H100 (`--seconds-per-query 35`).
 
 Add `--dry-run` to `submit_table1.py` to print the jobs and their time limits first.
 Without `--datasets`, it runs the standard BM25 pools instead. The job scripts charge the
