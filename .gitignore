@@ -45,3 +45,5 @@ paper/*.toc
 
 # --- internal working notes (kept local by team decision) ---
 docs/
+
+capcal-results.tgz

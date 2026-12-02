@@ -1,5 +1,11 @@
 """Listwise reranking: prompts, identifier scoring, calibration and constrained decoding.
 
+Implemented:
+
+- ``extended.py``     ExtendedCapCal, a subclass of the authors' adaptive class with
+                      configurable placeholders, identifiers, identifier scoring, alpha
+                      schedule and "[[" context, plus per-step traces (Tables 3, 4, RQ2, RQ3).
+
 Planned contents:
 
 - ``prompt.py``       RankGPT/RankLLM prompt template; chat-template vs. literal-tag

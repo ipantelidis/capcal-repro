@@ -82,6 +82,7 @@ def table_for(
     ]
     datasets = datasets or [d.name for d in paper_order()]
     paper = exp.get("paper", {}).get(model, {})
+    paper = paper.get(variant, paper)  # per-variant paper rows (Tables 3, 4), else per model
     out: dict[str, dict[str, float | None]] = {}
     for system in ("base", "capcal"):
         ours = {d: None for d in datasets}

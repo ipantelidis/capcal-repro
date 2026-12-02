@@ -235,6 +235,73 @@ python -m reproduction.experiments.aggregate --experiment table6 --scorer pool -
 
 Both models run at fp32 on H100 at about 21 s per query; the ten jobs cost about 750 SBU.
 
+## Design choices: Tables 3 and 4, alpha ablation
+
+The authors' release fixes the placeholder, the identifiers and the alpha rule.
+`src/reproduction/reranking/extended.py` subclasses their adaptive class and makes those
+choices configurable (`experiment_type: extended` in an experiment config); with default
+settings it returns exactly their rankings (`tests/test_extended.py`). Extended runs also
+write `trace.jsonl.gz`: per decoding step P(d | x), P(d | x_empty), entropy and alpha.
+
+| config | contents |
+|---|---|
+| `table3` | nine placeholders (fixed string, passage 1, empty, spaces / random tokens of fixed or passage length) |
+| `table4` | alphabetical identifiers, plus numeric identifiers under the same scoring rule |
+| `ablation-alpha` | fixed alpha, other betas, uncapped and raw-entropy alpha, single `[` scoring context |
+
+```bash
+D="dl19-qrels dl20-qrels dl21 dl22 dl23"
+python scripts/slurm/submit_table1.py --experiment table3 --models qwen3-0.6b --datasets $D \
+    --partition gpu_mig --seconds-per-query 36
+python -m reproduction.experiments.derive_filtered --runs table3
+python -m reproduction.experiments.aggregate --experiment table3 --scorer pool \
+    --datasets dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors
+```
+
+Their code scores identifiers after `[[` (it feeds `[` into the cache and again as the
+scoring input) and assumes that numbers split into one token per digit; `extended` keeps
+the former switchable (`double_bracket`) and refuses tokenizers that violate the latter
+unless `id_scoring: sequence` is set.
+
+## Position bias, measured (RQ3)
+
+The paper illustrates position bias but never measures it. `reproduction.analysis.position_bias`
+measures it on shuffled candidate lists: with the input order randomised, a passage's input
+position carries no information about its relevance, so any dependence of its output rank on
+that position is bias. The input is the stored rankings of `run_psc` (10 shuffles per query).
+
+| measure | meaning | no bias |
+|---|---|---|
+| TV | total variation of P(output rank \| input position) from uniform, with a permutation null | about 0.01 |
+| Kendall | permutation sensitivity: Kendall tau distance between the outputs for two shuffles of one query | 0 |
+| top-1 from position 1 | how often the passage shown first is ranked first | 0.05 |
+
+Qwen3-0.6B on DL19 to DL23, same shuffles for both rankers:
+
+| ranker | TV | Kendall | top-1 from position 1 |
+|---|---|---|---|
+| Base (their decoding) | 0.47 | 0.48 | 0.92 |
+| CapCal (adaptive) | 0.26 | 0.43 | 0.36 |
+
+Calibration removes about half of the measured bias and the "[1] first" effect, but two shuffles of
+the same query still disagree on 43% of passage pairs. With their identifier scoring the bias forms
+blocks ([1], then [10]-[20], then [2]-[9]) because the closing bracket is scored for one-digit
+identifiers only; the `sequence-ids` variant scores it for all identifiers and leaves a smooth
+primacy bias of the same strength.
+
+```bash
+for d in dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors; do
+  DATASET=$d EXTRA="--variant capcal" sbatch --job-name=rq3-capcal-$d --partition=gpu_mig \
+      --gpus=1 --mem=40G --cpus-per-task=8 --time=08:00:00 --export=ALL scripts/slurm/run_psc.sbatch
+done
+python -m reproduction.analysis.position_bias --shuffles-root results/runs/table5                 # Base
+python -m reproduction.analysis.position_bias --shuffles-root results/runs/table5 \
+    --run-name psc-k10-capcal --label capcal                                                    # CapCal
+```
+
+Outputs (heatmaps, mean rank per position, summary tables): `results/tables/rq3/<model>/`.
+CapCal on the five DL sets costs about 900 SBU on MIG.
+
 ## Repository layout
 
 ```

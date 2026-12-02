@@ -141,3 +141,57 @@ def test_compare_tests_the_second_against_the_first():
     table, across = compare(rows)
     assert list(table["p_holm"] >= table["p"]) == [True, True, True]
     assert across["delta"] > 0 and across["wins"] == 3
+
+
+class _Decoders:
+    def get_passage_generation(self, query, passages):
+        return ["base", query, len(passages)]
+
+    def get_passage_logits_apply_bias_correction(self, query, passages, bias_rate):
+        return ["capcal", query, len(passages), bias_rate]
+
+
+def test_make_decoder_picks_the_pass_named_by_the_variant():
+    from reproduction.experiments.run_psc import make_decoder
+
+    experiment = _Decoders()
+    assert make_decoder(experiment, {"decoding": "base"})("q", ["a"]) == ["base", "q", 1]
+    assert make_decoder(experiment, {})("q", ["a"]) == ["base", "q", 1]
+    capcal = make_decoder(experiment, {"decoding": "capcal", "bias_rate": 1.5})
+    assert capcal("q", ["a", "b"]) == ["capcal", "q", 2, 1.5]
+    with pytest.raises(ValueError, match="unknown decoding"):
+        make_decoder(experiment, {"decoding": "other"})
+
+
+def test_decode_shuffles_uses_the_given_decoder():
+    def reversed_order(query, passages):
+        return list(range(len(passages), 0, -1))
+
+    decoded = decode_shuffles(
+        _FakeExperiment(), "q", "t", ["5", "9", "1", "7"], k=3, seed=1, decoder=reversed_order
+    )
+    for permutation, preference in zip(
+        decoded["permutations"], decoded["preferences"], strict=True
+    ):
+        assert preference == permutation[::-1]
+
+
+def test_run_folders_are_named_after_the_variant():
+    from reproduction.experiments.run_psc import run_dir_for
+
+    assert run_dir_for("t", "m", "d", 10, 42).parent.name == "psc-k10"
+    assert run_dir_for("t", "m", "d", 10, 42, "base").parent.name == "psc-k10"
+    assert run_dir_for("t", "m", "d", 10, 42, "capcal").parent.name == "psc-k10-capcal"
+    assert run_dir_for("t", "m", "d", 10, 42, "sequence-ids").parent.name == "psc-k10-sequence-ids"
+
+
+def test_table5_variants_are_valid_extended_specs():
+    from reproduction.config import load_experiment
+    from reproduction.reranking.extended import ExtendedSpec
+
+    variants = load_experiment("table5")["psc"]["variants"]
+    assert set(variants) >= {"base", "capcal", "sequence-ids"}
+    for variant in variants.values():
+        spec = {k: v for k, v in variant.items() if k != "decoding"}
+        if spec["experiment_type"] == "extended":
+            ExtendedSpec.from_variant(spec)  # raises on unknown keys
