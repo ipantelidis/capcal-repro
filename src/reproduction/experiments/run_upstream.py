@@ -407,6 +407,12 @@ def main(argv: list[str] | None = None) -> int:
     api = load_upstream()
     api.set_seed(seed)  # as their main.py does before loading the model
     instances = load_instances(args.dataset, depth=int(rr["pool_depth"]), top_k=int(rr["depth"]))
+    if not instances:
+        raise SystemExit(
+            f"{args.dataset}: 0 queries loaded. The candidate file is empty or none of its "
+            "queries has qrels; check the files under data/candidates, data/qrels and "
+            f"data/queries, then `repro-download candidates --datasets {args.dataset} --force`."
+        )
     instances = select_queries(instances, api, num_queries=num_queries, limit=args.limit, seed=seed)
     log.info(
         "%s: %d queries x %d candidates, variants %s, seed %d",
