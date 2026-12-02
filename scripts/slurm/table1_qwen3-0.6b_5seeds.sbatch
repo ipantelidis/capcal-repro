@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=table1-qwen3-0.6b
-#SBATCH --partition=gpu_mig
+#SBATCH --partition=gpu_a100
 #SBATCH --gpus=1
 #SBATCH --mem=40G
 #SBATCH --cpus-per-task=8
-#SBATCH --time=12:00:00
+#SBATCH --time=6:00:00
 #SBATCH --array=0-49%3
 #SBATCH --output=logs/slurm/%x-%A_%a.out
 #SBATCH --error=logs/slurm/%x-%A_%a.out

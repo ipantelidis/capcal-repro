@@ -216,18 +216,34 @@ def _ensure_main_ref(local_path: str, revision: str) -> None:
         ref.write_text(revision)
 
 
+def _model_cache_ready(repo_id: str, revision: str) -> Path | None:
+    """Return the current HF cache snapshot if it contains the pinned model revision."""
+    repo_dir = paths.hf_home() / "hub" / f"models--{repo_id.replace('/', '--')}"
+    snapshot = repo_dir / "snapshots" / revision
+    if not snapshot.is_dir():
+        return None
+    ref = repo_dir / "refs" / "main"
+    if not ref.exists() or ref.read_text().strip() != revision:
+        return None
+    return snapshot
+
+
 def download_models(keys: list[str], force: bool = False) -> None:
     from huggingface_hub import HfApi, snapshot_download
 
+    os.environ.setdefault("HF_HOME", str(paths.hf_home()))
     manifest = _load_manifest()
     api = HfApi()
     for key in keys:
         repo_id = MODELS[key]
         entry = manifest.get("models", {}).get(key)
-        if entry and not force and Path(entry["local_path"]).exists():
-            _ensure_main_ref(entry["local_path"], entry["revision"])
-            log.info("model      %-24s already present (%s), skipping", key, entry["revision"][:12])
-            continue
+        if entry and not force:
+            cached_snapshot = _model_cache_ready(repo_id, entry["revision"])
+            if cached_snapshot is not None:
+                entry["local_path"] = str(cached_snapshot)
+                _save_manifest(manifest)
+                log.info("model      %-24s already present (%s), skipping", key, entry["revision"][:12])
+                continue
         info = api.model_info(repo_id)
         revision = info.sha
         log.info("model      %-24s downloading %s @ %s", key, repo_id, revision[:12])
