@@ -302,6 +302,92 @@ python -m reproduction.analysis.position_bias --shuffles-root results/runs/table
 Outputs (heatmaps, mean rank per position, summary tables): `results/tables/rq3/<model>/`.
 CapCal on the five DL sets costs about 900 SBU on MIG.
 
+## Model families
+
+Does CapCal hold beyond Qwen, and what does position bias look like in other families? One
+instruction-tuned model of about 4B per family runs in exactly the size-bias setting: the
+same prompt for every model, the same pools, fp32, top-20, the same placeholder and seed
+(`configs/experiments/family-bias.yaml`).
+
+| model | identifiers 10 to 20 | variants run |
+|---|---|---|
+| Qwen3-4B | one token per digit | `sequence` (`authors` comes from `runs/size-bias`) |
+| Llama-3.2-3B-Instruct | one token per number | `sequence` only |
+| Gemma-3-4B-it | one token per digit | `authors`, `sequence` |
+| Mistral-7B-Instruct-v0.3 | one token per digit, after a space marker | `authors`, `sequence` |
+
+`authors` is the authors' decoding. Their identifier scoring adds up digit probabilities, so
+it is only valid when numbers split into digits; Llama 3 writes "12" as one token and is
+refused. `sequence` scores P(label tokens, "]") and compares all four families on equal
+terms. Mistral writes "1" as a space marker plus the digit; `strip_digit_space_token` in its
+model config removes the marker from their table, as for Zephyr in Table 6, and the extended
+class scores the tokens the prompt really contains (`label_token_ids`, checked on the real
+tokenizers on 2026-12-05).
+
+The analysis (`reproduction.analysis.family_bias`) uses the measures of the size-bias
+analysis and adds one: at the first decoding step on DL19 and DL20, the probability the model
+gives each input position with the real passages next to the placeholder prior. CapCal
+subtracts the prior, so it can only remove the bias the two profiles share.
+
+### How to run it (handover)
+
+Run everything in the checkout that already holds `results/runs/size-bias`, on a login node
+unless a step says otherwise. Costs are on `gpu_h100` at 192 SBU per GPU hour. The `sequence`
+timing is an estimate until the pilot measures it.
+
+```bash
+# 0. code
+git fetch && git checkout bias-per-family && source environment/activate.sh
+
+# 1. access (once). On the Hub, request access to google/gemma-3-4b-it and
+#    meta-llama/Llama-3.2-3B-Instruct (manual approval, can take hours).
+#    Then log in with a read token. It is stored in data/hf/, which git ignores.
+hf auth login
+
+# 2. weights, about 30 GB in data/hf, plus 8 GB for Qwen3-4B if it is not there yet.
+#    Downloads the revisions pinned in configs/models/.
+repro-download models --models qwen3-4b llama-3.2-3b-instruct gemma-3-4b-it mistral-7b-instruct-v0.3
+
+# 3. checks on CPU, no GPU time. Must end with "all checks passed".
+python scripts/check_family_models.py
+
+# 4. pilot: 6 jobs, DL19, 5 queries each, at most 1 h each, about 100 to 170 SBU
+python scripts/slurm/submit_family_bias.py --stage pilot --dry-run
+python scripts/slurm/submit_family_bias.py --stage pilot
+python scripts/slurm/submit_family_bias.py --stage pilot --status
+
+# 5. main runs: 30 jobs on DL19 to DL23 (308 queries), about 3,300 to 4,500 SBU
+python scripts/slurm/submit_family_bias.py --stage dl --dry-run
+python scripts/slurm/submit_family_bias.py --stage dl
+python scripts/slurm/submit_family_bias.py --stage dl --status
+
+# 6. after all 30 runs are done: DL22/DL23 query filters, then the analysis
+python -m reproduction.experiments.derive_filtered --runs family-bias
+python -m reproduction.analysis.family_bias
+```
+
+What to look for.
+
+- Step 3 prints, per model, the label tokens and bracket tokens the GPU job will use and the
+  longest prompt (about 6,200 tokens for Mistral; the limit is 8,192). `authors` for Llama is
+  listed as `n/a`. That is expected.
+- Step 4 is fine when all 6 runs say `done`, `fail` is 0 and nDCG@10 is well above 0. If
+  seconds per query differ a lot from 30 (`authors`) or 45 (`sequence`), update `SECONDS` in
+  `scripts/slurm/submit_family_bias.py` before step 5. It sets the wall time only.
+- Step 5 can be run again at any time. Finished runs are skipped, so it resubmits only runs
+  that failed or timed out.
+- Step 6 writes `results/paper/tables/table_family_gain.tex`, `table_family_bias.tex`,
+  `results/paper/figures/family_bias_*.pdf` and `results/paper/family_bias.json`, and lists
+  any (model, variant) it skipped because runs were missing. Every row names the run folder
+  it was read from.
+
+Later, optional: `--stage beir` runs the five BEIR sets with 500 sampled queries each, about
+10,000 SBU. The analysis then also writes `table_family_beir.tex`.
+
+Common errors. "cached revision ... config pins": run step 2 again. "set
+strip_digit_space_token": the model config lacks the flag. "not one token per digit": the
+`authors` variant was asked for a tokenizer that cannot use it; use `sequence`.
+
 ## Repository layout
 
 ```
