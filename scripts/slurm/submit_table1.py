@@ -55,6 +55,12 @@ def main(argv: list[str] | None = None) -> int:
         "--num-queries", type=int, default=None, help="pass through to run_upstream"
     )
     parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="smoke test: first N queries, written to runs/<experiment>-limitN",
+    )
+    parser.add_argument(
         "--seconds-per-query",
         type=float,
         default=30.0,
@@ -82,11 +88,13 @@ def main(argv: list[str] | None = None) -> int:
         s = mcfg["slurm"]
         for dataset in datasets:
             n = _n_queries(dataset, args.num_queries)
+            n = min(n, args.limit) if args.limit else n
+            run_name = exp["name"] + (f"-limit{args.limit}" if args.limit else "")
             for variant in variants:
                 metrics = (
                     paths.results_root()
                     / "runs"
-                    / exp["name"]
+                    / run_name
                     / model_key
                     / dataset
                     / variant
@@ -111,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
                             [
                                 f"--seed {seed}",
                                 f"--num-queries {args.num_queries}" if args.num_queries else "",
+                                f"--limit {args.limit}" if args.limit else "",
                                 "--force" if args.force else "",
                             ],
                         )
@@ -120,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
                 for partition in partitions:
                     cmd = [
                         "sbatch",
-                        f"--job-name={exp['name']}-{model_key}-{dataset}-{variant}-{partition.removeprefix('gpu_')}",
+                        f"--job-name={run_name}-{model_key}-{dataset}-{variant}-{partition.removeprefix('gpu_')}",
                         f"--partition={partition}",
                         f"--gpus={s['gpus']}",
                         f"--mem={s['mem']}",
