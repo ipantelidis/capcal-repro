@@ -1,0 +1,13 @@
+# Gemma-3-4B-it, the Gemma family in the family-bias experiment. Gated: accept the Gemma
+# terms on the Hub first. Digits are single tokens and numbers split into digits, as in
+# Qwen3, so both identifier scorings apply. AutoModelForCausalLM loads it as
+# Gemma3ForConditionalGeneration (text-only inputs; the vision tower is unused).
+key: gemma-3-4b-it
+repo_id: google/gemma-3-4b-it
+revision: 093f9f388b31de276ce2de164bdc2081324b9767
+params_b: 4.3
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 60G
+  cpus: 8

@@ -1,0 +1,53 @@
+# Does CapCal hold across model families, and what does position bias look like per family?
+#
+# One instruction-tuned model of about 4B per family, run in exactly the setting of the
+# size-bias experiment (same prompt with Zephyr-style tags for every model, same pools,
+# fp32, top-20 single window, placeholder, seed). Both variants run the extended class, so
+# every run records traces.
+#
+#   authors   the authors' decoding (identifier scoring by digit arithmetic, "[[", adaptive
+#             alpha). Valid only for tokenizers that split numbers into digits:
+#             Qwen3, Gemma 3, Mistral (after strip_digit_space_token). Not Llama 3.
+#   sequence  identifier probability = P(label tokens, "]"), the same for every tokenizer.
+#             This is the variant that compares all four families on equal terms.
+#
+# Qwen3-4B `authors` is already in runs/size-bias; the analysis reads it from there.
+# How to run it, step by step, with costs: README, "Model families".
+name: family-bias
+description: >
+  Base and CapCal with traces for Qwen3-4B, Llama-3.2-3B, Gemma-3-4B and Mistral-7B on DL19 to
+  DL23, with the authors' identifier scoring and with full-sequence scoring.
+upstream_commit: 4dcba975f3b1acc311ca90d551517ecfef0f3ce7
+
+models: [qwen3-4b, llama-3.2-3b-instruct, gemma-3-4b-it, mistral-7b-instruct-v0.3]
+
+# Stage 2. dl22-authors / dl23-authors are derived afterwards:
+#   python -m reproduction.experiments.derive_filtered --runs family-bias
+# Stage 3 (later, optional) passes the BEIR sets on the command line:
+#   covid-authors climate-fever-authors nfcorpus-authors arguana-authors fiqa, --num-queries 500
+datasets: [dl19-qrels, dl20-qrels, dl21, dl22, dl23]
+
+reranking:
+  pool_depth: 100
+  depth: 20
+  max_length: 8192
+  cache_use: true
+  dtype: float32
+  placeholder: "This is a placeholder passage for bias testing"
+  seed: 42
+  num_queries: null
+
+variants:
+  authors:  {experiment_type: extended}
+  sequence: {experiment_type: extended, id_scoring: sequence}
+
+# Which variants each model runs (read by scripts/slurm/submit_family_bias.sh).
+plan:
+  qwen3-4b: [sequence]
+  llama-3.2-3b-instruct: [sequence]
+  gemma-3-4b-it: [authors, sequence]
+  mistral-7b-instruct-v0.3: [authors, sequence]
+
+evaluation:
+  k_values: [1, 3, 5, 10]
+  measures: [nDCG@1, nDCG@5, nDCG@10, MAP(rel=2), MRR@10]

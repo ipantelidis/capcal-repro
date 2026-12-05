@@ -1,0 +1,12 @@
+# Llama-3.2-3B-Instruct, the Llama family in the family-bias experiment. Gated: accept the
+# Meta licence on the Hub first. Its tokenizer writes 10..20 as one token each ("12"), so
+# the authors' digit arithmetic cannot score it; it runs with id_scoring: sequence only.
+key: llama-3.2-3b-instruct
+repo_id: meta-llama/Llama-3.2-3B-Instruct
+revision: 0cb88a4f764b7a12671c53f0838cd831a0843b95
+params_b: 3.2
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 60G
+  cpus: 8
