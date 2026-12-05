@@ -21,6 +21,7 @@ from reproduction.reranking.extended import (  # noqa: E402
     extended_class,
     format_prompt,
     identifier_labels,
+    label_token_ids,
     make_experiment,
     upstream_joint_prob,
     word_pool,
@@ -149,13 +150,85 @@ def test_upstream_scoring_rejects_tokenizers_without_digit_splitting(api, tmp_pa
             self.chars.append("12")
             self.vocab["12"] = len(self.chars) - 1
 
-        def encode(self, text, add_special_tokens=False):
-            return [self.vocab["12"]] if text == "12" else super().encode(text)
+        def encode(self, text, add_special_tokens=False):  # "12" is one token anywhere
+            parts = text.split("12")
+            out = super().encode(parts[0])
+            for part in parts[1:]:
+                out += [self.vocab["12"], *super().encode(part)]
+            return out
 
     v = {"experiment_type": "extended"}
     ext = make_experiment(api, v, _config(api, tmp_path, v))
     with pytest.raises(ValueError, match="not one token per digit"):
         _attach(ext, tokenizer=MergedNumbers())
+
+
+class SpacePrefix(ToyTokenizer):
+    """Mistral-like: every encoded text starts with a word-initial space marker.
+
+    ``encode("1") == [MARK, "1"]`` but inside ``"> [1]"`` the digit follows ``[`` without
+    a marker, as Mistral-7B-v0.3 tokenises it (checked on 2026-12-05).
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.chars.append("\u2581")
+        self.mark = self.vocab["\u2581"] = len(self.chars) - 1
+
+    def encode(self, text, add_special_tokens=False):
+        return [self.mark, *super().encode(text)] if text else []
+
+    def decode(self, ids, skip_special_tokens=False):
+        return "".join(" " if i == self.mark else self.chars[i] for i in ids if i != 0)
+
+
+def test_label_tokens_are_taken_from_the_prompt_form():
+    plain, prefixed = ToyTokenizer(), SpacePrefix()
+    rb = plain.vocab["]"]
+    assert label_token_ids(plain, "12", rb) == plain.encode("12")  # Qwen-like: unchanged
+    assert prefixed.encode("12")[0] == prefixed.mark
+    assert label_token_ids(prefixed, "12", rb) == plain.encode("12")  # marker dropped
+    assert label_token_ids(prefixed, "A", rb) == plain.encode("A")
+
+
+def test_space_prefix_tokenizer_matches_their_class_after_the_strip(api, tmp_path):
+    """Mistral-style tokenizers: with the runner's strip, ours equals their adaptive class."""
+    from reproduction.experiments.upstream import strip_digit_space_tokens
+
+    theirs, ours = (
+        {"experiment_type": "adaptive", "bias_rate": 2.0},
+        {"experiment_type": "extended"},
+    )
+    upstream = _attach(make_experiment(api, theirs, _config(api, tmp_path, theirs)), SpacePrefix())
+    extended = _attach(make_experiment(api, ours, _config(api, tmp_path, ours)), SpacePrefix())
+    assert strip_digit_space_tokens(upstream) > 0
+    assert strip_digit_space_tokens(extended) > 0
+    for query, passages in QUERIES[:10]:
+        assert extended.get_passage_generation(query, passages) == upstream.get_passage_generation(
+            query, passages
+        )
+        cal = upstream.get_passage_logits_apply_bias_correction(query, passages, 2.0)
+        assert extended.get_passage_logits_apply_bias_correction(query, passages) == cal
+
+
+def test_space_prefix_without_the_strip_fails_loudly(api, tmp_path):
+    v = {"experiment_type": "extended"}
+    ext = _attach(make_experiment(api, v, _config(api, tmp_path, v)), SpacePrefix())
+    with pytest.raises(ValueError, match="strip_digit_space_token"):
+        ext.check_digit_table()  # what run_upstream calls before the query loop
+    query, passages = QUERIES[0]
+    with pytest.raises(ValueError, match="strip_digit_space_token"):
+        ext.get_passage_generation(query, passages)  # and again at the first scoring call
+
+
+def test_sequence_scoring_with_space_prefix_skips_the_marker(api, tmp_path):
+    v = {"experiment_type": "extended", "id_scoring": "sequence"}
+    ext = _attach(make_experiment(api, v, _config(api, tmp_path, v)), SpacePrefix())
+    assert all(ext.tokenizer.mark not in toks for toks in ext.label_tokens.values())
+    query, passages = QUERIES[0]
+    assert sorted(ext.get_passage_logits_apply_bias_correction(query, passages)) == list(
+        range(1, N + 1)
+    )
 
 
 # ------------------------------------------------------------------ identifier scoring
@@ -300,7 +373,7 @@ def test_extended_class_is_built_once(api):
 
 
 # ------------------------------------------------------------------------------ configs
-@pytest.mark.parametrize("name", ["table3", "table4", "ablation-alpha"])
+@pytest.mark.parametrize("name", ["table3", "table4", "ablation-alpha", "family-bias"])
 def test_experiment_configs_parse(name):
     from reproduction.config import load_experiment
     from reproduction.data.registry import get_dataset

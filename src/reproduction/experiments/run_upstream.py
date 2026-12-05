@@ -469,6 +469,9 @@ def main(argv: list[str] | None = None) -> int:
         if model_cfg.get("strip_digit_space_token"):
             changed = strip_digit_space_tokens(experiment)
             log.info("removed the leading space token from %d identifier entries", changed)
+        if hasattr(experiment, "check_digit_table") and experiment.spec.id_scoring == "upstream":
+            # Fail here: inside their per-query try/except it would only fail every query.
+            experiment.check_digit_table()
 
         try:
             out = run_variant(
