@@ -2,7 +2,6 @@
 #SBATCH --job-name=table1-qwen3-8b
 #SBATCH --partition=gpu_a100
 #SBATCH --gpus=1
-#SBATCH --mem=120G
 #SBATCH --cpus-per-task=16
 #SBATCH --time=12:00:00
 #SBATCH --array=0-49%3

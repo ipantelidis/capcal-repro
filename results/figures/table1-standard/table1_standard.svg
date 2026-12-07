@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="704" role="img" aria-label="Paired nDCG at 10 gain by experiment">
+<rect width="1160" height="704" fill="white"/>
+<g font-family="sans-serif" font-size="13" fill="#172536">
+<text x="20" y="23" font-size="17" font-weight="bold">Table 1 · CapCal gain by seed</text>
+<text x="20" y="44">Blue dots = individual seeds · Black diamond and line = mean ± sample SD</text>
+<path d="M 823.0 64 V 658" stroke="#627385" stroke-dasharray="4 4"/>
+<text x="20" y="80">arguana-authors / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="843.6538939884741" cy="70" r="3" fill="#1574ad"><title>Seed 1: +0.0096</title></circle>
+<circle cx="847.7240372329995" cy="73" r="3" fill="#1574ad"><title>Seed 2: +0.0115</title></circle>
+<circle cx="870.0866211121048" cy="76" r="3" fill="#1574ad"><title>Seed 3: +0.0219</title></circle>
+<circle cx="847.0955239692381" cy="79" r="3" fill="#1574ad"><title>Seed 4: +0.0112</title></circle>
+<circle cx="825.4647348623056" cy="82" r="3" fill="#1574ad"><title>Seed 5: +0.0011</title></circle>
+<path d="M 830.9280977719935 86 H 862.6818266940553" stroke="#172536"/>
+<rect x="843.8049622330244" y="83" width="6" height="6" transform="rotate(45 846.8049622330244 86)"/>
+<text x="20" y="110">arguana-authors / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="1108.0" cy="100" r="3" fill="#1574ad"><title>Seed 1: +0.1325</title></circle>
+<circle cx="1087.6876699551597" cy="103" r="3" fill="#1574ad"><title>Seed 2: +0.1231</title></circle>
+<circle cx="1105.495000308765" cy="106" r="3" fill="#1574ad"><title>Seed 3: +0.1313</title></circle>
+<circle cx="1080.6583973591416" cy="109" r="3" fill="#1574ad"><title>Seed 4: +0.1198</title></circle>
+<circle cx="1074.8219347017553" cy="112" r="3" fill="#1574ad"><title>Seed 5: +0.1171</title></circle>
+<path d="M 1076.5153639572154 116 H 1106.149836972713" stroke="#172536"/>
+<rect x="1088.3326004649643" y="113" width="6" height="6" transform="rotate(45 1091.3326004649643 116)"/>
+<text x="20" y="140">climate-fever-authors / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="849.6132568354952" cy="130" r="3" fill="#1574ad"><title>Seed 1: +0.0124</title></circle>
+<circle cx="839.6532961596721" cy="133" r="3" fill="#1574ad"><title>Seed 2: +0.0077</title></circle>
+<circle cx="862.1481775794548" cy="136" r="3" fill="#1574ad"><title>Seed 3: +0.0182</title></circle>
+<circle cx="838.4328801046864" cy="139" r="3" fill="#1574ad"><title>Seed 4: +0.0072</title></circle>
+<circle cx="844.6877569239656" cy="142" r="3" fill="#1574ad"><title>Seed 5: +0.0101</title></circle>
+<path d="M 837.3027868829735 146 H 856.5113601583362" stroke="#172536"/>
+<rect x="843.9070735206549" y="143" width="6" height="6" transform="rotate(45 846.9070735206549 146)"/>
+<text x="20" y="170">climate-fever-authors / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="881.1960580826151" cy="160" r="3" fill="#1574ad"><title>Seed 1: +0.0271</title></circle>
+<circle cx="903.2352533324058" cy="163" r="3" fill="#1574ad"><title>Seed 2: +0.0373</title></circle>
+<circle cx="893.2987617737624" cy="166" r="3" fill="#1574ad"><title>Seed 3: +0.0327</title></circle>
+<circle cx="900.3082049481671" cy="169" r="3" fill="#1574ad"><title>Seed 4: +0.0359</title></circle>
+<circle cx="920.4512869301461" cy="172" r="3" fill="#1574ad"><title>Seed 5: +0.0453</title></circle>
+<path d="M 885.3203651159687 176 H 914.07546091087" stroke="#172536"/>
+<rect x="896.6979130134193" y="173" width="6" height="6" transform="rotate(45 899.6979130134193 176)"/>
+<text x="20" y="200">covid-authors / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="861.6820217146479" cy="190" r="3" fill="#1574ad"><title>Seed 1: +0.0180</title></circle>
+<circle cx="861.6820217146479" cy="193" r="3" fill="#1574ad"><title>Seed 2: +0.0180</title></circle>
+<circle cx="861.6820217146479" cy="196" r="3" fill="#1574ad"><title>Seed 3: +0.0180</title></circle>
+<circle cx="861.6820217146479" cy="199" r="3" fill="#1574ad"><title>Seed 4: +0.0180</title></circle>
+<circle cx="861.6820217146479" cy="202" r="3" fill="#1574ad"><title>Seed 5: +0.0180</title></circle>
+<path d="M 861.6820217146479 206 H 861.6820217146479" stroke="#172536"/>
+<rect x="858.6820217146479" y="203" width="6" height="6" transform="rotate(45 861.6820217146479 206)"/>
+<text x="20" y="230">covid-authors / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="880.6615810251654" cy="220" r="3" fill="#1574ad"><title>Seed 1: +0.0268</title></circle>
+<circle cx="880.6615810251654" cy="223" r="3" fill="#1574ad"><title>Seed 2: +0.0268</title></circle>
+<circle cx="880.6615810251654" cy="226" r="3" fill="#1574ad"><title>Seed 3: +0.0268</title></circle>
+<circle cx="880.6615810251654" cy="229" r="3" fill="#1574ad"><title>Seed 4: +0.0268</title></circle>
+<circle cx="880.6615810251654" cy="232" r="3" fill="#1574ad"><title>Seed 5: +0.0268</title></circle>
+<path d="M 880.6615810251654 236 H 880.6615810251654" stroke="#172536"/>
+<rect x="877.6615810251654" y="233" width="6" height="6" transform="rotate(45 880.6615810251654 236)"/>
+<text x="20" y="260">dl19-qrels / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="818.7635483194751" cy="250" r="3" fill="#1574ad"><title>Seed 1: -0.0020</title></circle>
+<circle cx="818.7635483194751" cy="253" r="3" fill="#1574ad"><title>Seed 2: -0.0020</title></circle>
+<circle cx="818.7635483194751" cy="256" r="3" fill="#1574ad"><title>Seed 3: -0.0020</title></circle>
+<circle cx="818.7635483194751" cy="259" r="3" fill="#1574ad"><title>Seed 4: -0.0020</title></circle>
+<circle cx="818.7635483194751" cy="262" r="3" fill="#1574ad"><title>Seed 5: -0.0020</title></circle>
+<path d="M 818.7635483194751 266 H 818.7635483194751" stroke="#172536"/>
+<rect x="815.7635483194751" y="263" width="6" height="6" transform="rotate(45 818.7635483194751 266)"/>
+<text x="20" y="290">dl19-qrels / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="888.5417745441625" cy="280" r="3" fill="#1574ad"><title>Seed 1: +0.0305</title></circle>
+<circle cx="888.5417745441625" cy="283" r="3" fill="#1574ad"><title>Seed 2: +0.0305</title></circle>
+<circle cx="888.5417745441625" cy="286" r="3" fill="#1574ad"><title>Seed 3: +0.0305</title></circle>
+<circle cx="888.5417745441625" cy="289" r="3" fill="#1574ad"><title>Seed 4: +0.0305</title></circle>
+<circle cx="888.5417745441625" cy="292" r="3" fill="#1574ad"><title>Seed 5: +0.0305</title></circle>
+<path d="M 888.5417745441625 296 H 888.5417745441625" stroke="#172536"/>
+<rect x="885.5417745441625" y="293" width="6" height="6" transform="rotate(45 888.5417745441625 296)"/>
+<text x="20" y="320">dl20-qrels / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="814.0860341462563" cy="310" r="3" fill="#1574ad"><title>Seed 1: -0.0041</title></circle>
+<circle cx="814.0860341462563" cy="313" r="3" fill="#1574ad"><title>Seed 2: -0.0041</title></circle>
+<circle cx="814.0860341462563" cy="316" r="3" fill="#1574ad"><title>Seed 3: -0.0041</title></circle>
+<circle cx="814.0860341462563" cy="319" r="3" fill="#1574ad"><title>Seed 4: -0.0041</title></circle>
+<circle cx="814.0860341462563" cy="322" r="3" fill="#1574ad"><title>Seed 5: -0.0041</title></circle>
+<path d="M 814.0860341462563 326 H 814.0860341462563" stroke="#172536"/>
+<rect x="811.0860341462563" y="323" width="6" height="6" transform="rotate(45 814.0860341462563 326)"/>
+<text x="20" y="350">dl20-qrels / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="883.2620005868421" cy="340" r="3" fill="#1574ad"><title>Seed 1: +0.0280</title></circle>
+<circle cx="883.2620005868421" cy="343" r="3" fill="#1574ad"><title>Seed 2: +0.0280</title></circle>
+<circle cx="883.2620005868421" cy="346" r="3" fill="#1574ad"><title>Seed 3: +0.0280</title></circle>
+<circle cx="883.2620005868421" cy="349" r="3" fill="#1574ad"><title>Seed 4: +0.0280</title></circle>
+<circle cx="883.2620005868421" cy="352" r="3" fill="#1574ad"><title>Seed 5: +0.0280</title></circle>
+<path d="M 883.2620005868421 356 H 883.2620005868421" stroke="#172536"/>
+<rect x="880.2620005868421" y="353" width="6" height="6" transform="rotate(45 883.2620005868421 356)"/>
+<text x="20" y="380">dl21 / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="842.9875201088458" cy="370" r="3" fill="#1574ad"><title>Seed 1: +0.0093</title></circle>
+<circle cx="842.9875201088458" cy="373" r="3" fill="#1574ad"><title>Seed 2: +0.0093</title></circle>
+<circle cx="842.9875201088458" cy="376" r="3" fill="#1574ad"><title>Seed 3: +0.0093</title></circle>
+<circle cx="842.9875201088458" cy="379" r="3" fill="#1574ad"><title>Seed 4: +0.0093</title></circle>
+<circle cx="842.9875201088458" cy="382" r="3" fill="#1574ad"><title>Seed 5: +0.0093</title></circle>
+<path d="M 842.9875201088458 386 H 842.9875201088458" stroke="#172536"/>
+<rect x="839.9875201088458" y="383" width="6" height="6" transform="rotate(45 842.9875201088458 386)"/>
+<text x="20" y="410">dl21 / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="881.2598603065928" cy="400" r="3" fill="#1574ad"><title>Seed 1: +0.0271</title></circle>
+<circle cx="881.2598603065928" cy="403" r="3" fill="#1574ad"><title>Seed 2: +0.0271</title></circle>
+<circle cx="881.2598603065928" cy="406" r="3" fill="#1574ad"><title>Seed 3: +0.0271</title></circle>
+<circle cx="881.2598603065928" cy="409" r="3" fill="#1574ad"><title>Seed 4: +0.0271</title></circle>
+<circle cx="881.2598603065928" cy="412" r="3" fill="#1574ad"><title>Seed 5: +0.0271</title></circle>
+<path d="M 881.2598603065928 416 H 881.2598603065928" stroke="#172536"/>
+<rect x="878.2598603065928" y="413" width="6" height="6" transform="rotate(45 881.2598603065928 416)"/>
+<text x="20" y="440">dl22 / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="834.0728825400586" cy="430" r="3" fill="#1574ad"><title>Seed 1: +0.0051</title></circle>
+<circle cx="834.0728825400586" cy="433" r="3" fill="#1574ad"><title>Seed 2: +0.0051</title></circle>
+<circle cx="834.0728825400586" cy="436" r="3" fill="#1574ad"><title>Seed 3: +0.0051</title></circle>
+<circle cx="834.0728825400586" cy="439" r="3" fill="#1574ad"><title>Seed 4: +0.0051</title></circle>
+<circle cx="834.0728825400586" cy="442" r="3" fill="#1574ad"><title>Seed 5: +0.0051</title></circle>
+<path d="M 834.0728825400586 446 H 834.0728825400586" stroke="#172536"/>
+<rect x="831.0728825400586" y="443" width="6" height="6" transform="rotate(45 834.0728825400586 446)"/>
+<text x="20" y="470">dl22 / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="879.4771268930393" cy="460" r="3" fill="#1574ad"><title>Seed 1: +0.0263</title></circle>
+<circle cx="879.4771268930393" cy="463" r="3" fill="#1574ad"><title>Seed 2: +0.0263</title></circle>
+<circle cx="879.4771268930393" cy="466" r="3" fill="#1574ad"><title>Seed 3: +0.0263</title></circle>
+<circle cx="879.4771268930393" cy="469" r="3" fill="#1574ad"><title>Seed 4: +0.0263</title></circle>
+<circle cx="879.4771268930393" cy="472" r="3" fill="#1574ad"><title>Seed 5: +0.0263</title></circle>
+<path d="M 879.4771268930393 476 H 879.4771268930393" stroke="#172536"/>
+<rect x="876.4771268930393" y="473" width="6" height="6" transform="rotate(45 879.4771268930393 476)"/>
+<text x="20" y="500">dl23 / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="839.9164000866588" cy="490" r="3" fill="#1574ad"><title>Seed 1: +0.0079</title></circle>
+<circle cx="839.9164000866588" cy="493" r="3" fill="#1574ad"><title>Seed 2: +0.0079</title></circle>
+<circle cx="839.9164000866588" cy="496" r="3" fill="#1574ad"><title>Seed 3: +0.0079</title></circle>
+<circle cx="839.9164000866588" cy="499" r="3" fill="#1574ad"><title>Seed 4: +0.0079</title></circle>
+<circle cx="839.9164000866588" cy="502" r="3" fill="#1574ad"><title>Seed 5: +0.0079</title></circle>
+<path d="M 839.9164000866588 506 H 839.9164000866588" stroke="#172536"/>
+<rect x="836.9164000866588" y="503" width="6" height="6" transform="rotate(45 839.9164000866588 506)"/>
+<text x="20" y="530">dl23 / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="858.6399098899517" cy="520" r="3" fill="#1574ad"><title>Seed 1: +0.0166</title></circle>
+<circle cx="858.6399098899517" cy="523" r="3" fill="#1574ad"><title>Seed 2: +0.0166</title></circle>
+<circle cx="858.6399098899517" cy="526" r="3" fill="#1574ad"><title>Seed 3: +0.0166</title></circle>
+<circle cx="858.6399098899517" cy="529" r="3" fill="#1574ad"><title>Seed 4: +0.0166</title></circle>
+<circle cx="858.6399098899517" cy="532" r="3" fill="#1574ad"><title>Seed 5: +0.0166</title></circle>
+<path d="M 858.6399098899517 536 H 858.6399098899517" stroke="#172536"/>
+<rect x="855.6399098899517" y="533" width="6" height="6" transform="rotate(45 858.6399098899517 536)"/>
+<text x="20" y="560">fiqa / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="839.127744268331" cy="550" r="3" fill="#1574ad"><title>Seed 1: +0.0075</title></circle>
+<circle cx="861.0424216815733" cy="553" r="3" fill="#1574ad"><title>Seed 2: +0.0177</title></circle>
+<circle cx="848.9644252429266" cy="556" r="3" fill="#1574ad"><title>Seed 3: +0.0121</title></circle>
+<circle cx="857.6708930758696" cy="559" r="3" fill="#1574ad"><title>Seed 4: +0.0161</title></circle>
+<circle cx="854.3732503858004" cy="562" r="3" fill="#1574ad"><title>Seed 5: +0.0146</title></circle>
+<path d="M 843.6597843874133 566 H 860.811709474387" stroke="#172536"/>
+<rect x="849.2357469309002" y="563" width="6" height="6" transform="rotate(45 852.2357469309002 566)"/>
+<text x="20" y="590">fiqa / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="906.4133369201697" cy="580" r="3" fill="#1574ad"><title>Seed 1: +0.0388</title></circle>
+<circle cx="885.7478987766684" cy="583" r="3" fill="#1574ad"><title>Seed 2: +0.0292</title></circle>
+<circle cx="889.5785750591295" cy="586" r="3" fill="#1574ad"><title>Seed 3: +0.0310</title></circle>
+<circle cx="915.6467055617809" cy="589" r="3" fill="#1574ad"><title>Seed 4: +0.0431</title></circle>
+<circle cx="903.6821663279807" cy="592" r="3" fill="#1574ad"><title>Seed 5: +0.0375</title></circle>
+<path d="M 887.8544413953769 596 H 912.5730316629148" stroke="#172536"/>
+<rect x="897.2137365291459" y="593" width="6" height="6" transform="rotate(45 900.2137365291459 596)"/>
+<text x="20" y="620">nfcorpus-authors / qwen2.5-7b-instruct / adaptive (5/5)</text>
+<circle cx="837.1030711439546" cy="610" r="3" fill="#1574ad"><title>Seed 1: +0.0066</title></circle>
+<circle cx="837.1030711439546" cy="613" r="3" fill="#1574ad"><title>Seed 2: +0.0066</title></circle>
+<circle cx="837.1030711439546" cy="616" r="3" fill="#1574ad"><title>Seed 3: +0.0066</title></circle>
+<circle cx="837.1030711439546" cy="619" r="3" fill="#1574ad"><title>Seed 4: +0.0066</title></circle>
+<circle cx="837.1030711439546" cy="622" r="3" fill="#1574ad"><title>Seed 5: +0.0066</title></circle>
+<path d="M 837.1030711439546 626 H 837.1030711439546" stroke="#172536"/>
+<rect x="834.1030711439546" y="623" width="6" height="6" transform="rotate(45 837.1030711439546 626)"/>
+<text x="20" y="650">nfcorpus-authors / qwen3-0.6b / adaptive (5/5)</text>
+<circle cx="838.7369719546667" cy="640" r="3" fill="#1574ad"><title>Seed 1: +0.0073</title></circle>
+<circle cx="838.7369719546667" cy="643" r="3" fill="#1574ad"><title>Seed 2: +0.0073</title></circle>
+<circle cx="838.7369719546667" cy="646" r="3" fill="#1574ad"><title>Seed 3: +0.0073</title></circle>
+<circle cx="838.7369719546667" cy="649" r="3" fill="#1574ad"><title>Seed 4: +0.0073</title></circle>
+<circle cx="838.7369719546667" cy="652" r="3" fill="#1574ad"><title>Seed 5: +0.0073</title></circle>
+<path d="M 838.7369719546667 656 H 838.7369719546667" stroke="#172536"/>
+<rect x="835.7369719546667" y="653" width="6" height="6" transform="rotate(45 838.7369719546667 656)"/>
+<text x="538.0" y="673" text-anchor="middle">-0.133</text>
+<text x="823.0" y="673" text-anchor="middle">+0.000</text>
+<text x="1108.0" y="673" text-anchor="middle">+0.133</text>
+<text x="823" y="696" text-anchor="middle">Paired nDCG@10 gain (CapCal − baseline)</text></g></svg>
