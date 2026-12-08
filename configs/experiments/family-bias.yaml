@@ -10,6 +10,10 @@
 #             Qwen3, Gemma 3, Mistral (after strip_digit_space_token). Not Llama 3.
 #   sequence  identifier probability = P(label tokens, "]"), the same for every tokenizer.
 #             This is the variant that compares all four families on equal terms.
+#   sequence-single  `sequence` after one "[" instead of the authors' "[[" (as `single-bracket`
+#             in size-bias). Gemma only: after "[[" Gemma gives the 20 identifiers a total
+#             first-step probability of about 0.001 (below 0.001 on 290 of 308 queries;
+#             Qwen3-4B 0.70, Mistral 0.68), so its `[[` runs rank on noise (2026-12-08).
 #
 # Qwen3-4B `authors` is already in runs/size-bias; the analysis reads it from there.
 # How to run it, step by step, with costs: README, "Model families".
@@ -40,12 +44,13 @@ reranking:
 variants:
   authors:  {experiment_type: extended}
   sequence: {experiment_type: extended, id_scoring: sequence}
+  sequence-single: {experiment_type: extended, id_scoring: sequence, double_bracket: false}
 
-# Which variants each model runs (read by scripts/slurm/submit_family_bias.sh).
+# Which variants each model runs (read by scripts/slurm/submit_family_bias.py).
 plan:
   qwen3-4b: [sequence]
   llama-3.2-3b-instruct: [sequence]
-  gemma-3-4b-it: [authors, sequence]
+  gemma-3-4b-it: [authors, sequence, sequence-single]
   mistral-7b-instruct-v0.3: [authors, sequence]
 
 evaluation:

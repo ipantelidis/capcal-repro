@@ -42,7 +42,7 @@ BEIR = ["covid-authors", "climate-fever-authors", "nfcorpus-authors", "arguana-a
 # billed for the time it really uses). `authors`: Qwen3-4B and Qwen3-8B Table 1 runs took
 # 24-26 s on DL and 28-34 s on BEIR. `sequence` makes about twice as many small forward
 # passes per step; 45 s is a guess until the pilot measures it.
-SECONDS = {"authors": 30.0, "sequence": 45.0}
+SECONDS = {"authors": 30.0, "sequence": 45.0, "sequence-single": 45.0}
 BEIR_FACTOR = 1.4  # longer passages
 SBU_PER_GPU_HOUR = 192  # gpu_h100, one GPU (REPRODUCTION_LOG, 2026-11-04)
 

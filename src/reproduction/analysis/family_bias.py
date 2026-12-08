@@ -6,7 +6,9 @@ Reads ``results/runs/family-bias`` (configs/experiments/family-bias.yaml) and, f
 experiment does not repeat, ``results/runs/size-bias``: Qwen3-4B with the authors' scoring
 and the Qwen3 size series used as grey reference points. Each row records the folder it came
 from. A (model, variant) row is used only when all its runs exist; missing rows are listed
-and skipped, never substituted.
+and skipped, never substituted. A ``sequence-single`` run (Gemma: scoring after one "[" since
+after "[[" it puts almost no probability on the identifiers) gets its own row and, in the
+per-family figures, its own panel next to the family's ``[[`` panel.
 
 Writes ``tables/table_family_gain.tex``, ``tables/table_family_bias.tex``,
 ``tables/table_family_beir.tex`` (only when stage 3 runs exist), ``figures/family_bias_*.pdf|png``
@@ -46,7 +48,9 @@ FAMILIES = [
     ("gemma-3-4b-it", "Gemma-3-4B"),
     ("mistral-7b-instruct-v0.3", "Mistral-7B"),
 ]
-VARIANTS = ["authors", "sequence"]
+VARIANTS = ["authors", "sequence", "sequence-single"]
+# Scoring column / legend label per variant; `-single` runs score after one "[", not "[[".
+SCORING = {"authors": "digits", "sequence": "sequence", "sequence-single": "sequence, one ["}
 SOURCES = ["family-bias", "size-bias"]  # first folder holding a run wins
 BEIR = ["covid-authors", "climate-fever-authors", "nfcorpus-authors", "arguana-authors", "fiqa"]
 SYSTEMS = sb.SYSTEMS
@@ -140,7 +144,7 @@ def mean_output_rank(dirs: dict[str, Path], system: str) -> list[float]:
 
 def trace_stats(dirs: dict[str, Path]) -> dict:
     """Prior of [1] and alpha cap over all DL sets; first-step profiles on DL19 and DL20."""
-    prior_first, capped, steps = [], 0, 0
+    prior_first, real_mass, capped, steps = [], [], 0, 0
     real_profile, prior_profile = [], []
     for d in r.TRACE_SETS:
         for row in _lines(dirs[d], "trace.jsonl.gz"):
@@ -149,6 +153,8 @@ def trace_stats(dirs: dict[str, Path]) -> dict:
                 raise ValueError(f"{dirs[d]}: first step does not list identifiers 1..{N}")
             same = np.array(first["same"])
             prior_first.append(same[0] / same.sum())
+            # unnormalised: how much probability the scoring finds on the 20 identifiers at all
+            real_mass.append(float(np.sum(first["real"])))
             if d in sb.CLEAN_SETS:
                 real = np.array(first["real"])
                 real_profile.append(real / real.sum())
@@ -160,6 +166,8 @@ def trace_stats(dirs: dict[str, Path]) -> dict:
     real_mean, prior_mean = np.mean(real_profile, axis=0), np.mean(prior_profile, axis=0)
     return {
         "prior_first": float(np.mean(prior_first)),
+        "real_mass_first": float(np.mean(real_mass)),
+        "real_mass_first_below_0.001": sum(m < 1e-3 for m in real_mass),
         "n_traces": len(prior_first),
         "alpha_capped": capped / steps,
         "real_profile": [float(x) for x in real_mean],
@@ -244,8 +252,19 @@ def beir(sources=SOURCES) -> list[dict]:
 
 
 # -------------------------------------------------------------------------------- tables
-def _scoring(variant: str) -> str:
-    return "digits" if variant == "authors" else "sequence"
+def _scoring(variant: str, tex: bool = True) -> str:
+    label = SCORING[variant]
+    return label.replace("[", r"\texttt{[}") if tex else label
+
+
+def _single_note(data: dict) -> str:
+    """Caption sentence for the single-bracket rows, when there are any."""
+    if not any(row["variant"].endswith("-single") for row in data["rows"]):
+        return ""
+    return (
+        r" All rows score after the authors' doubled bracket \texttt{[[}, except "
+        r"``one \texttt{[}'', which scores after a single \texttt{[}."
+    )
 
 
 def table_gain(data: dict) -> str:
@@ -274,7 +293,7 @@ def table_gain(data: dict) -> str:
         r"Llama, whose tokenizer writes 10--20 as one token); sequence: $P(\text{label}, "
         r"\texttt{]})$ for every model. Base and CapCal: nDCG@10 $\times$ 100, mean of the five "
         rf"DL sets. $\Delta$: mean per-query gain over all {data['rows'][0]['ndcg']['n']} queries, "
-        r"with bootstrap 95\% CI and Holm-corrected paired $t$-test."
+        r"with bootstrap 95\% CI and Holm-corrected paired $t$-test." + _single_note(data)
     )
     return pp._table("table", "tab:family-gain", caption, "llrrrcr", body, size=r"\footnotesize")
 
@@ -313,6 +332,7 @@ def table_bias(data: dict) -> str:
         rf"({data['n_bias']} queries), where candidates are sorted by document id. Prior: mean "
         r"placeholder probability of [1] at the first step (all DL queries); Real: the same with "
         r"the real passages (DL19 and DL20); Cap: decoding steps with $\alpha = 2$."
+        + _single_note(data)
     )
     return pp._table("table", "tab:family-bias", caption, "llrrrrrrr", body, size=r"\footnotesize")
 
@@ -343,8 +363,15 @@ def table_beir(data: dict) -> str:
 
 # ------------------------------------------------------------------------------- figures
 def _panels(data: dict, variant: str):
+    """(title, row) per family; a family with a ``<variant>-single`` run gets a second panel."""
     by = {(row["model"], row["variant"]): row for row in data["rows"]}
-    return [(name, by.get((model, variant))) for model, name in FAMILIES]
+    panels = []
+    for model, name in FAMILIES:
+        panels.append((name, by.get((model, variant))))
+        single = by.get((model, f"{variant}-single"))
+        if single is not None:
+            panels.append((f"{name}, one [", single))
+    return panels
 
 
 def _legend(axes, panels):
@@ -430,12 +457,17 @@ def figure_gain_vs_bias(data: dict, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(pp.COL_W, 2.1))
     ax.axhline(0, color=pp.INK2, lw=0.7)
     ax.axvline(data["tv_null"], color=pp.INK2, lw=0.7, ls=(0, (3, 2)))
+    ax.text(data["tv_null"], 1.0, " random", transform=ax.get_xaxis_transform(), ha="left",
+            va="top", fontsize=5.5, color=pp.INK2)  # fmt: skip
     for q in data["qwen_sizes"]:
+        if q["size"] == 4:
+            continue  # the same run as the "Qwen3-4B, digits" row
         ax.errorbar(q["tv_base"], 100 * q["gain"],
                     yerr=[[100 * (q["gain"] - q["ci"][0])], [100 * (q["ci"][1] - q["gain"])]],
                     color=pp.MUTED, marker="o", ms=3, elinewidth=0.6, capsize=1.2)  # fmt: skip
-        ax.annotate(f"{q['size']:g}B", (q["tv_base"], 100 * q["gain"]), xytext=(3, -7),
-                    textcoords="offset points", fontsize=5.5, color=pp.MUTED)  # fmt: skip
+        ax.annotate(f"Qwen3-{q['size']:g}B", (q["tv_base"], 100 * q["gain"]), xytext=(-4, 0),
+                    textcoords="offset points", ha="right", va="center", fontsize=5.5,
+                    color=pp.MUTED)  # fmt: skip
     colours = dict(
         zip([m for m, _ in FAMILIES], [pp.BLUE, pp.AQUA, pp.VIOLET, pp.INK], strict=True)
     )
@@ -444,13 +476,15 @@ def figure_gain_vs_bias(data: dict, out: Path) -> None:
         hollow = row["variant"] == "authors"
         ax.errorbar(tv, 100 * e["gain"],
                     yerr=[[100 * (e["gain"] - e["ci"][0])], [100 * (e["ci"][1] - e["gain"])]],
-                    color=colours[row["model"]], marker="s", ms=3.6,
+                    color=colours[row["model"]],
+                    marker="D" if row["variant"].endswith("-single") else "s", ms=3.6,
                     mfc="white" if hollow else colours[row["model"]], elinewidth=0.7, capsize=1.5,
-                    label=f"{row['name']}, {_scoring(row['variant'])}")  # fmt: skip
+                    label=f"{row['name']}, {_scoring(row['variant'], tex=False)}")  # fmt: skip
     ax.xaxis.set_major_locator(plt.MaxNLocator(5))
     ax.set_xlabel("base position bias, TV (DL19–20)")
     ax.set_ylabel("CapCal gain, nDCG@10 ×100")
-    ax.legend(loc="upper left", fontsize=5.5, handlelength=1.2, ncol=1)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), fontsize=5.5, handlelength=1.2,
+              ncol=2, frameon=False)  # fmt: skip
     pp._save(fig, out, "family_bias_gain_vs_bias")
 
 

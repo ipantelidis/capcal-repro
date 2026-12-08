@@ -97,6 +97,8 @@ def test_profiles_are_normalised_first_step_probabilities(results):
     assert sum(t["real_profile"]) == pytest.approx(1.0)
     assert sum(t["prior_profile"]) == pytest.approx(1.0)
     assert -1.0 <= t["profile_r"] <= 1.0
+    assert t["real_mass_first"] > 0.2  # 20 identifiers of 0.01 to 1.01 each
+    assert t["real_mass_first_below_0.001"] == 0
     # one capped step (alpha 2.0 at step 2) out of two steps with more than one candidate,
     # plus step 1 capped about half the time
     assert 0.5 <= t["alpha_capped"] <= 1.0
@@ -125,6 +127,19 @@ def test_collect_skips_incomplete_rows_and_prefers_family_runs(results):
     assert any("mistral-7b-instruct-v0.3/sequence" in m and SETS[-1] in m for m in data["missing"])
     assert all(0 <= row["ndcg"]["p_holm"] <= 1 for row in data["rows"])
     assert data["beir"] == []
+
+
+def test_single_bracket_run_gets_its_own_row_and_panel(results):
+    _write_row(results, "family-bias", "gemma-3-4b-it", "sequence", seed=11)
+    _write_row(results, "family-bias", "gemma-3-4b-it", "sequence-single", seed=12)
+    data = fb.collect()
+    assert [row["variant"] for row in data["rows"]] == ["sequence", "sequence-single"]
+    assert [name for name, _ in fb._panels(data, "sequence")] == [
+        "Qwen3-4B", "Llama-3.2-3B", "Gemma-3-4B", "Gemma-3-4B, one [", "Mistral-7B",
+    ]  # fmt: skip
+    assert [name for name, _ in fb._panels(data, "authors")][2] == "Gemma-3-4B"
+    gain = fb.table_gain(data)
+    assert r"sequence, one \texttt{[}" in gain and r"single \texttt{[}" in gain
 
 
 def test_collect_fails_clearly_without_runs(results):

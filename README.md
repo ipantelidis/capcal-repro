@@ -313,7 +313,7 @@ same prompt for every model, the same pools, fp32, top-20, the same placeholder 
 |---|---|---|
 | Qwen3-4B | one token per digit | `sequence` (`authors` comes from `runs/size-bias`) |
 | Llama-3.2-3B-Instruct | one token per number | `sequence` only |
-| Gemma-3-4B-it | one token per digit | `authors`, `sequence` |
+| Gemma-3-4B-it | one token per digit | `authors`, `sequence`, `sequence-single` |
 | Mistral-7B-Instruct-v0.3 | one token per digit, after a space marker | `authors`, `sequence` |
 
 `authors` is the authors' decoding. Their identifier scoring adds up digit probabilities, so
@@ -383,6 +383,26 @@ What to look for.
 
 Later, optional: `--stage beir` runs the five BEIR sets with 500 sampled queries each, about
 10,000 SBU. The analysis then also writes `table_family_beir.tex`.
+
+#### Gemma with a single bracket
+
+The authors' decoding scores identifiers after a doubled bracket `[[`. Gemma-3-4B almost never
+writes `]` there: at the first step its 20 identifiers get a total probability of about 0.001
+(below 0.001 on 290 of 308 queries with `sequence`; Qwen3-4B 0.70, Mistral 0.68), so its
+first pick is made on noise. `sequence-single` scores after one `[`, as `single-bracket` does
+in the size-bias study. Only Gemma runs it; the other runs are skipped because they exist.
+
+```bash
+# pilot: 1 job, 5 queries, about 10 SBU
+python scripts/slurm/submit_family_bias.py --stage pilot --models gemma-3-4b-it
+# when it is done: first-step probability on the identifiers, per query (should be far above 0.001)
+python -c "import gzip,json; p='results/runs/family-bias-limit5/gemma-3-4b-it/dl19-qrels/sequence-single/seed42/trace.jsonl.gz'; print([round(sum(json.loads(l)['capcal'][0]['real']),3) for l in gzip.open(p,'rt')])"
+# main: 5 jobs on DL19 to DL23, about 600 SBU; then steps 6 again
+python scripts/slurm/submit_family_bias.py --stage dl --models gemma-3-4b-it
+```
+
+The analysis adds a row "sequence, one [" to both tables and a panel "Gemma-3-4B, one [" to the
+per-family figures; `family_bias.json` records the first-step mass per row (`real_mass_first`).
 
 Common errors. "cached revision ... config pins": run step 2 again. "set
 strip_digit_space_token": the model config lacks the flag. "not one token per digit": the
