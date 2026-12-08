@@ -144,14 +144,8 @@ def main(argv: list[str] | None = None) -> int:
                     if args.dry_run:
                         print("   " + " ".join(cmd))
                         continue
-                    subprocess.run(
-                        cmd,
-                        check=True,
-                        env=env,
-                        cwd=str(REPO_ROOT),
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                    )
+                    # sbatch's own output stays visible: the job id, or why it refused the job
+                    subprocess.run(cmd, check=True, env=env, cwd=str(REPO_ROOT))
                     submitted += 1
     print(f"{submitted} job(s) submitted" if not args.dry_run else "dry run, nothing submitted")
     return 0
