@@ -52,6 +52,12 @@ sets (in-domain) and the five BEIR sets (out-of-domain). Paper values in parenth
 Per-dataset tables: `results/tables/table1-exact/` (authors' setup),
 `results/tables/table1/` (standard setup), `results/tables/table1-significance/`.
 
+The five-seed Table 1 export using full-qrels nDCG@10 is available as a
+[CSV](results/tables/table1-standard/table1_standard.csv) and
+[SVG figures](results/figures/table1-standard/). Use the
+[authors' protocol tables](results/tables/table1-exact/) for a direct comparison
+with the published scores.
+
 ### What "the authors' setup" means
 
 | datasets | candidates (top 20 are reranked) |
@@ -199,6 +205,41 @@ Without `--datasets`, it runs the standard BM25 pools instead. The job scripts c
 Slurm account in their `#SBATCH --account` line; change it to your own budget.
 Expect about 1,300 SBU for Qwen3-0.6B on MIG and 3,000 to 4,200 SBU for each 7B/8B
 model on H100.
+
+## Candidate-order robustness
+
+For each dataset, we fix a sample of up to 250 queries (query sample seed 42)
+and compare the original candidate order with random permutations of the same
+candidates. Base and adaptive CapCal see the same shuffled list for each query,
+and the inference seed stays fixed. The original Table 1 five-seed runs vary
+query sampling where the cap applies. This study varies candidate order.
+
+Qwen3-0.6B has five shuffle seeds. Qwen2.5-7B-Instruct and Qwen3-8B have three.
+The shared comparison uses seeds 1–3 and pairs queries across the original and
+shuffled runs. The Qwen3-8B comparison covers the five TREC DL datasets
+because GPU memory failures left insufficient paired queries on the five BEIR
+datasets. The CSV includes both scorers, a separate five-shuffle analysis for
+Qwen3-0.6B, and coverage and status columns. The PNGs show the shared
+three-shuffle comparison with full-qrels nDCG@10. Bootstrap intervals resample
+queries with the observed shuffles held fixed.
+
+Run these commands from the repository root on Snellius after setting up the
+environment. The exporter reads existing runs and the plotter requires
+Matplotlib. These commands do not start Slurm jobs.
+
+```bash
+source environment/activate.sh
+runs=results/runs/table1-order/sample250-seed42
+csv=results/tables/capcal_order_robustness.csv
+python -m reproduction.experiments.export_order_robustness "$runs" > "${csv}.tmp" &&
+    mv -- "${csv}.tmp" "$csv" &&
+    python plot_order_robustness.py "$csv" --output-dir results/figures/order_robustness
+```
+
+Outputs are the [summary CSV](results/tables/capcal_order_robustness.csv) and
+[one PNG per model](results/figures/order_robustness/). The raw runs under
+`results/runs/table1-order/sample250-seed42/` follow
+`<model>/<dataset>/adaptive/<original-or-seedN>/` and are git-ignored.
 
 ## Reproducing Table 5
 
