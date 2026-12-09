@@ -736,11 +736,11 @@ def main(argv: list[str] | None = None) -> int:
     eff = alpha_effective()
     compact, full = table_ablation(eff)
     for name, tex in [
-        ("table3_placeholders", table3()),
-        ("table4_identifiers", table4()),
-        ("table_alpha", compact),
-        ("table_alpha_full", full),
-        ("table_bracket", table_bracket()),
+        ("placeholder_ablation", table3()),
+        ("identifier_ablation", table4()),
+        ("calibration_strength_ablation", compact),
+        ("calibration_strength_ablation_full", full),
+        ("bracket_ablation", table_bracket()),
     ]:
         (tables / f"{name}.tex").write_text(tex)
         print(f"  tables/{name}.tex")

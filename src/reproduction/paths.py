@@ -24,6 +24,19 @@ def results_root() -> Path:
     return Path(os.environ.get("CAPCAL_RESULTS_ROOT", REPO_ROOT / "results")).expanduser()
 
 
+def tables_dir(experiment: str) -> Path:
+    """Descriptive export paths; existing config and saved-run names stay unchanged."""
+    name = {
+        "table1": "main_reproduction/aggregate",
+        "table1-exact": "main_reproduction/pool_restricted",
+        "table1-significance": "main_reproduction/significance",
+        "table1-standard": "query_sampling_seeds",
+        "table5": "psc",
+        "table6": "zephyr_rerankers",
+    }.get(experiment, experiment)
+    return results_root() / "tables" / name
+
+
 def candidates_dir() -> Path:
     """First-stage (BM25) candidate pools with passage text, one JSONL file per dataset."""
     return data_root() / "candidates"

@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
         "--out",
         type=Path,
         default=None,
-        help="directory for the table files (default results/tables/<experiment>)",
+        help="directory for the table files (default: descriptive experiment directory under results/tables)",
     )
     args = parser.parse_args(argv)
 
@@ -160,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     if df.empty:
         print(f"no runs found under {paths.results_root() / 'runs' / runs_name}")
         return 1
-    out_dir = args.out or (paths.results_root() / "tables" / runs_name)
+    out_dir = args.out or paths.tables_dir(runs_name)
     out_dir.mkdir(parents=True, exist_ok=True)
     df.to_csv(out_dir / "all_runs.csv", index=False)
 

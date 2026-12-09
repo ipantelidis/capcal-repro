@@ -3,7 +3,7 @@
     python -m reproduction.analysis.size_bias [--out results/paper]
 
 Reads ``results/runs/size-bias`` (configs/experiments/size-bias.yaml). Writes
-``figures/size_bias.pdf|png``, ``tables/table_size_gain.tex``, ``tables/table_size_bias.tex``
+``figures/size_bias.pdf|png``, ``tables/model_size_gain.tex``, ``tables/model_size_bias.tex``
 and ``size_bias.json``. Every run must be present; nothing is skipped or substituted.
 
 Effectiveness: nDCG@10, the authors' pool scorer and query sets (302 queries). Gains are tested
@@ -338,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out or paths.results_root() / "paper"
     data = collect()
     (out / "tables").mkdir(parents=True, exist_ok=True)
-    for name, tex in (("table_size_gain", table_gain(data)), ("table_size_bias", table_bias(data))):
+    for name, tex in (("model_size_gain", table_gain(data)), ("model_size_bias", table_bias(data))):
         (out / "tables" / f"{name}.tex").write_text(tex)
         print(f"  tables/{name}.tex")
     (out / "size_bias.json").write_text(json.dumps(data, indent=1))

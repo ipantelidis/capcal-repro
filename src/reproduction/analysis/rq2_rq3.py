@@ -4,7 +4,7 @@
 
 Reads only finished run folders under ``results/runs`` (``metrics.json``, ``per_query.jsonl``,
 ``rankings.jsonl``, ``trace.jsonl.gz``), the qrels under ``data/qrels``, and the Table 1
-tables under ``results/tables/table1-exact``. Writes PDF + PNG figures and ``.tex`` tables.
+tables under ``results/tables/main_reproduction/pool_restricted``. Writes PDF + PNG figures and ``.tex`` tables.
 
 Effectiveness numbers use the authors' pool scorer on the authors' query sets
 (``dl22-authors`` / ``dl23-authors``), as in Table 1. Bias analyses read traces and rankings
@@ -87,7 +87,7 @@ def dataset_scores(exp: str, variant: str) -> dict[str, dict[str, float]]:
 
 def table1_scores(variant: str) -> dict[str, dict[str, float]]:
     """Our Table 1 runs (authors' classes), from the committed exact tables."""
-    path = paths.results_root() / "tables" / "table1-exact" / f"{MODEL}_{variant}_pool_seed42.csv"
+    path = paths.tables_dir("table1-exact") / f"{MODEL}_{variant}_pool_seed42.csv"
     t = pd.read_csv(path, index_col=0)
     return {
         system: dict(zip(EVAL_SETS, t.loc[f"{system} (ours)"].iloc[:5].astype(float), strict=True))
@@ -263,7 +263,7 @@ def fig_table3(out: Path) -> pd.DataFrame:
     )
     ax.set_title("Placeholder choice (Table 3), CapCal with the authors' α", pad=14)
     _legend_below(fig, ax, ncol=2)
-    _save(fig, out, "rq2_table3_placeholders")
+    _save(fig, out, "placeholder_ablation")
     return df
 
 
@@ -317,7 +317,7 @@ def fig_alpha_ablation(out: Path) -> pd.DataFrame:
     ax.set_ylim(-0.7, len(df) - 0.1)
     ax.set_xlabel("mean nDCG@10 over DL19–DL23 (CapCal)")
     ax.set_title("α schedule and decoding context (Qwen3-0.6B)", pad=14)
-    _save(fig, out, "rq2_alpha_ablation")
+    _save(fig, out, "calibration_strength_ablation")
     return df
 
 
@@ -362,7 +362,7 @@ def fig_alpha_saturation(out: Path) -> dict[str, float]:
     ax.set_xticks([1, 5, 10, 15, 19])
     ax.legend(loc="lower left", ncol=3)
     ax.set_title("Normalised entropy of P(d | x) during calibrated decoding")
-    _save(fig, out, "rq2_alpha_saturation")
+    _save(fig, out, "adaptive_alpha_saturation")
     return {"share_capped": share, "steps": total}
 
 
@@ -436,7 +436,7 @@ def fig_position_prior(out: Path) -> dict[str, list[float]]:
     cb = fig.colorbar(im, ax=b, fraction=0.05, pad=0.02)
     cb.set_label("× uniform (log)")
     cb.outline.set_visible(False)
-    _save(fig, out, "rq3_position_prior")
+    _save(fig, out, "first_rank_position_prior")
     return {k: v.tolist() for k, v in {**curves, "real": real}.items()}
 
 
@@ -485,7 +485,7 @@ def fig_position_effect(out: Path) -> pd.DataFrame:
         ax.set_ylim(20.5, 0.5)  # rank 1 at the top
     axes[0].set_ylabel("mean output rank (1 = top)")
     _legend_below(fig, axes[0], ncol=4)
-    _save(fig, out, "rq3_position_effect")
+    _save(fig, out, "position_effect")
     return agg
 
 
@@ -520,8 +520,8 @@ def tex_table3(df: pd.DataFrame, out: Path) -> None:
         name = r["name"].replace("×", r"$\times$")
         lines.append(f"{name} & " + " & ".join(cells) + f" & {avg}" + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (out / "table3_placeholders.tex").write_text("\n".join(lines) + "\n")
-    print("  table3_placeholders.tex")
+    (out / "placeholder_ablation.tex").write_text("\n".join(lines) + "\n")
+    print("  placeholder_ablation.tex")
 
 
 def tex_table4(out: Path) -> None:
@@ -556,8 +556,8 @@ def tex_table4(out: Path) -> None:
         lines.append(r"\midrule")
     lines[-1] = r"\bottomrule"
     lines.append(r"\end{tabular}")
-    (out / "table4_identifiers.tex").write_text("\n".join(lines) + "\n")
-    print("  table4_identifiers.tex")
+    (out / "identifier_ablation.tex").write_text("\n".join(lines) + "\n")
+    print("  identifier_ablation.tex")
 
 
 def tex_ablation(df: pd.DataFrame, out: Path) -> None:
@@ -623,8 +623,8 @@ def main(argv: list[str] | None = None) -> int:
         "table3": t3[["variant", "ours_avg", "paper_avg"]].to_dict("records"),
         "ablation": ab[["variant", "base_avg", "capcal_avg", "p_vs_base"]].to_dict("records"),
     }
-    (tex / "rq2_rq3_summary.json").write_text(json.dumps(summary, indent=2, default=float))
-    print(f"  rq2_rq3_summary.json (α capped in {sat['share_capped']:.1%} of {sat['steps']} steps)")
+    (tex / "design_and_position_summary.json").write_text(json.dumps(summary, indent=2, default=float))
+    print(f"  design_and_position_summary.json (α capped in {sat['share_capped']:.1%} of {sat['steps']} steps)")
     return 0
 
 

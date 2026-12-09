@@ -202,11 +202,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--label", default="base", help="name of the ranker, used in file names")
     parser.add_argument("--run-name", default=None, help="run folder name, default psc-k<k>")
-    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--out", type=Path, default=None,
+                        help="custom output directory for both tables and figures")
     args = parser.parse_args(argv)
 
-    out = args.out or paths.results_root() / "tables" / "rq3" / args.model
+    out = args.out or paths.results_root() / "tables" / "shuffled_position_bias" / args.model
+    figures = args.out or paths.results_root() / "figures" / "shuffled_position_bias" / args.model
     out.mkdir(parents=True, exist_ok=True)
+    figures.mkdir(parents=True, exist_ok=True)
     run_name = args.run_name or f"psc-k{args.k}"
     files = sorted(
         args.shuffles_root.glob(f"{args.model}/*/{run_name}/seed{args.seed}/shuffles.jsonl")
@@ -240,12 +243,13 @@ def main(argv: list[str] | None = None) -> int:
 
     plot_heatmaps(
         matrices,
-        out / f"{args.label}_heatmaps.png",
+        figures / f"{args.label}_heatmaps.png",
         f"{args.model}, {args.label}: P(output rank | input position)",
     )
-    plot_mean_rank({k: v for k, v in summaries.items() if k != "all"}, out / f"{args.label}_mean_rank.png",
+    plot_mean_rank({k: v for k, v in summaries.items() if k != "all"}, figures / f"{args.label}_mean_rank.png",
                    f"{args.model}, {args.label}: mean output rank by input position")  # fmt: skip
     log.info("written to %s", out)
+    log.info("figures written to %s", figures)
     return 0
 
 

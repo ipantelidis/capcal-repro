@@ -12,7 +12,8 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 
 
-DEFAULT_CSV = Path(__file__).resolve().parent / "order_robustness" / "capcal_order_robustness.csv"
+REPO_ROOT = Path(__file__).resolve().parent
+DEFAULT_CSV = REPO_ROOT / "results" / "tables" / "order_robustness" / "summary.csv"
 DATASETS = {
     "dl19-qrels": "DL19", "dl20-qrels": "DL20", "dl21": "DL21", "dl22": "DL22", "dl23": "DL23",
     "covid-authors": "TREC-COVID", "climate-fever-authors": "Climate-FEVER", "nfcorpus-authors": "NFCorpus",
@@ -107,9 +108,9 @@ def render(model, rows, output, score_limits, gain_limits):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", nargs="?", type=Path, default=DEFAULT_CSV, help="Path to the robustness summary CSV")
-    parser.add_argument("--output-dir", type=Path, help="Defaults to the CSV's directory")
+    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "figures" / "order_robustness")
     args = parser.parse_args()
-    output = args.output_dir or args.csv.parent
+    output = args.output_dir
 
     models = defaultdict(dict)
     with args.csv.open(encoding="utf-8-sig", newline="") as stream:

@@ -80,3 +80,30 @@ def test_tv_null_is_seeded_and_small():
 
 def test_tv_of_uniform_counts_is_zero():
     assert tv_from_uniform(np.ones((20, 20))) == 0
+
+
+@pytest.mark.parametrize("custom_output", [False, True])
+def test_cli_separates_exports_and_preserves_out_override(monkeypatch, tmp_path, custom_output):
+    import json
+
+    from reproduction.analysis import position_bias
+
+    monkeypatch.setenv("CAPCAL_RESULTS_ROOT", str(tmp_path / "results"))
+    run = tmp_path / "runs" / "qwen3-0.6b" / "dl19" / "psc-k10" / "seed42"
+    run.mkdir(parents=True)
+    (run / "shuffles.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in _rows(copy_input, n_queries=2)) + "\n"
+    )
+    figures = []
+    monkeypatch.setattr(position_bias, "plot_heatmaps", lambda data, path, title: figures.append(path))
+    monkeypatch.setattr(position_bias, "plot_mean_rank", lambda data, path, title: figures.append(path))
+    args = ["--shuffles-root", str(tmp_path / "runs")]
+    if custom_output:
+        args += ["--out", str(tmp_path / "custom")]
+    assert position_bias.main(args) == 0
+    tables = tmp_path / "custom" if custom_output else tmp_path / "results/tables/shuffled_position_bias/qwen3-0.6b"
+    expected_figures = tmp_path / "custom" if custom_output else tmp_path / "results/figures/shuffled_position_bias/qwen3-0.6b"
+    assert (tables / "base_dl19_counts.csv").exists()
+    assert (tables / "base_summary.json").exists()
+    assert figures == [expected_figures / "base_heatmaps.png", expected_figures / "base_mean_rank.png"]
+    assert expected_figures.is_dir()

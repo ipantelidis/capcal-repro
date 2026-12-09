@@ -120,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     runs_root = paths.results_root() / "runs" / args.runs
-    out_dir = paths.results_root() / "tables" / f"{args.runs}-significance"
+    out_dir = paths.tables_dir(f"{args.runs}-significance")
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, (datasets, scorer) in SETTINGS.items():
         table, across = analyse(runs_root, args.model, args.variant, args.seed, datasets, scorer)

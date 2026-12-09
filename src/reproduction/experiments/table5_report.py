@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             "CapCal": float(np.mean(list(capcal.values()))),
         })  # fmt: skip
 
-    out = args.out or paths.results_root() / "tables" / "table5"
+    out = args.out or paths.tables_dir("table5")
     out.mkdir(parents=True, exist_ok=True)
     stem = f"{args.model}_{args.scorer}_{args.metric.replace('@', '')}"
     result_table = pd.DataFrame(results).set_index("dataset")

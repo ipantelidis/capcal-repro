@@ -268,6 +268,7 @@ def plot_gains(per_seed, summary, output, *, ranges=None, scope=None):
 def plot_models(per_seed, summary, output, *, scope=None):
     """Save one figure per model with the same gain scale across figures."""
     output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
     ranges = axis_ranges(per_seed, summary)
     paths = []
     for model in sorted({row["model"] for row in summary}):
@@ -284,7 +285,8 @@ def plot_models(per_seed, summary, output, *, scope=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_dir", type=Path)
-    parser.add_argument("--plot", type=Path, default=Path("table1_gain.svg"),
+    parser.add_argument("--plot", type=Path,
+                        default=Path(__file__).resolve().parents[2] / "results" / "figures" / "query_sampling_seeds" / "query_sampling_seeds.svg",
                         help="Base figure path (.svg, .pdf, or .png). Model names are appended.")
     parser.add_argument("--scope", choices=("standard", "pool"), default="standard",
                         help="Which metric block to use (default: standard)")

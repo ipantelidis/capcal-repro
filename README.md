@@ -31,14 +31,14 @@ GitHub exports may exist in a colleague's local or cluster storage.
 
 | Work | Status and result location |
 |---|---|
-| Main reproduction and added Qwen3 sizes | Exports in [table1-exact](results/tables/table1-exact/) and [table1-significance](results/tables/table1-significance/). Standard-protocol coverage still needs reconciliation. |
-| Five-seed Table 1 study | [Summary CSV](results/tables/table1-standard/table1_standard.csv) covers Qwen3-0.6B and Qwen2.5-7B-Instruct. This is separate from candidate-order shuffling. |
+| Main reproduction and added Qwen3 sizes | Exports in [pool-restricted exports](results/tables/main_reproduction/pool_restricted/) and [significance exports](results/tables/main_reproduction/significance/). Standard-protocol coverage still needs reconciliation. |
+| Five-seed Table 1 study | [Summary CSV](results/tables/query_sampling_seeds/summary.csv) covers Qwen3-0.6B and Qwen2.5-7B-Instruct. This is separate from candidate-order shuffling. |
 | Placeholders, identifiers and alpha/bracket ablations | Code is on `main`; the draft reports results. The corresponding aggregate exports still need linking. |
-| PSC and shuffled-list position bias | Exports in [table5](results/tables/table5/) and [rq3](results/tables/rq3/qwen3-0.6b/). Some bias rows have different dataset coverage. |
-| Zephyr and RankZephyr | Exports in [table6](results/tables/table6/); the original rerank-trained Qwen3-0.6B checkpoint is unavailable. |
+| PSC and shuffled-list position bias | Exports in [PSC](results/tables/psc/) and [shuffled-position bias](results/tables/shuffled_position_bias/qwen3-0.6b/). Some bias rows have different dataset coverage. |
+| Zephyr and RankZephyr | Exports in [Zephyr rerankers](results/tables/zephyr_rerankers/); the original rerank-trained Qwen3-0.6B checkpoint is unavailable. |
 | FIRST, DebiasFirst, controlled positions and prior experiments | Code and result exports are on [`rq6-debiasfirst`](https://github.com/ipantelidis/capcal-repro/tree/rq6-debiasfirst), outside this `main` snapshot. |
 | Other model families | Code is on [`bias-per-family`](https://github.com/ipantelidis/capcal-repro/tree/bias-per-family); the draft's family-result exports need collecting. |
-| Candidate-order robustness | [Summary CSV](results/tables/capcal_order_robustness.csv) and [figures](results/figures/order_robustness/) are available. Qwen3-8B BEIR coverage is insufficient in this export. |
+| Candidate-order robustness | [Summary CSV](results/tables/order_robustness/summary.csv) and [figures](results/figures/order_robustness/) are available. Qwen3-8B BEIR coverage is insufficient in this export. |
 | Paper | Draft available; evidence reconciliation, figures and wording remain. See the [paper checklist](EXPERIMENTS.md#paper-checklist). |
 
 ### Where each branch fits
@@ -60,8 +60,8 @@ must be read from those branches; it is not installed merely by cloning `main`.
 | Full judgments on authors' pools | The same authors' candidate lists | Full qrels; changing the scorer does not change the inputs |
 | Standard retrieval evaluation | Standard BM25 candidate pools; ArguAna self-document removed before truncation | Full qrels |
 
-The five-seed file named `table1_standard.csv` includes `*-authors` datasets. Here
-"standard" describes the **scorer**, not a change to standard BM25 input pools. The
+The five-seed file `results/tables/query_sampling_seeds/summary.csv` includes `*-authors`
+datasets. In that export, "standard" describes the **scorer**, not a change to standard BM25 input pools. The
 committed Qwen3-0.6B standard-protocol significance export covers seven datasets; the
 Qwen3-8B and Qwen2.5-7B exports cover ten. Treat incomplete exports as incomplete,
 not as zero scores.
@@ -92,13 +92,13 @@ sets (in-domain) and the five BEIR sets (out-of-domain). Paper values in parenth
 - ArguAna's large gain depends on keeping each query's own document in the pool.
 - Qwen3-1.7B and Qwen3-4B are our additions; the paper reports only 0.6B and 8B.
 
-Per-dataset tables: `results/tables/table1-exact/` (authors' setup),
-`results/tables/table1/` (standard setup), `results/tables/table1-significance/`.
+Per-dataset tables: `results/tables/main_reproduction/pool_restricted/` (authors' setup),
+`results/tables/main_reproduction/aggregate/` (general aggregate exports; scorer in each filename), `results/tables/main_reproduction/significance/`.
 
 The five-seed Table 1 export using full-qrels nDCG@10 is available as a
-[CSV](results/tables/table1-standard/table1_standard.csv) and
-[SVG figures](results/figures/table1-standard/). Use the
-[authors' protocol tables](results/tables/table1-exact/) for a direct comparison
+[CSV](results/tables/query_sampling_seeds/summary.csv) and
+[SVG figures](results/figures/query_sampling_seeds/). Use the
+[authors' protocol tables](results/tables/main_reproduction/pool_restricted/) for a direct comparison
 with the published scores.
 
 ### What "the authors' setup" means
@@ -125,7 +125,7 @@ Qwen3-1.7B and Qwen3-4B shows that it does not shrink smoothly:
 | Qwen3-4B | -0.011 | -0.025 to +0.001 | 0.15 |
 | Qwen3-8B | +0.016 | +0.010 to +0.024 | 0.002 |
 
-![CapCal gain by Qwen3 model size](results/figures/rq5/gain_vs_size.png)
+![CapCal gain by Qwen3 model size](results/figures/model_size/gain_vs_size.png)
 
 - Qwen3-4B is the strongest baseline of the four, above 8B on both averages, and CapCal does
   not help it: no gain in-domain, -0.023 out-of-domain, significant only on ArguAna (-0.059).
@@ -133,7 +133,7 @@ Qwen3-1.7B and Qwen3-4B shows that it does not shrink smoothly:
 - Qwen3-1.7B runs on MIG ran out of memory on long ArguAna prompts; ArguAna and NFCorpus for
   1.7B were rerun on H100 with no failed queries.
 
-Figure: `python scripts/plots/gain_vs_size.py` (reads the runs, writes `results/figures/rq5/`).
+Figure: `python scripts/plots/gain_vs_size.py` (reads the runs, writes `results/figures/model_size/`).
 
 ## Table 5 results
 
@@ -166,7 +166,7 @@ on 9 of 10 datasets.
   every ranking: Borda is the main method; reciprocal rank fusion and Kemeny are also
   evaluated offline.
 
-Tables, including the per-dataset significance tests: `results/tables/table5/`.
+Tables, including the per-dataset significance tests: `results/tables/psc/`.
 
 ## Table 6 results
 
@@ -188,7 +188,7 @@ authors' scorer, averaged over the five sets. Paper values in parentheses.
 - The rerank-trained Qwen3-0.6B row of Table 6 cannot be reproduced: neither the weights nor
   the training recipe were released. The untrained Qwen3-0.6B row is the Table 1 run.
 
-Tables: `results/tables/table6/`.
+Tables: `results/tables/zephyr_rerankers/`.
 
 ## Quick start (Snellius)
 
@@ -239,7 +239,7 @@ python -m reproduction.experiments.derive_filtered
 for seed in 1 2 3 4 5; do
   python -m reproduction.experiments.aggregate --experiment table1 --scorer pool --seed "$seed" \
       --datasets dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors covid-authors \
-      climate-fever-authors nfcorpus-authors arguana-authors fiqa --out results/tables/table1-exact
+      climate-fever-authors nfcorpus-authors arguana-authors fiqa --out results/tables/main_reproduction/pool_restricted
 done
 python -m reproduction.evaluation.significance --model qwen3-8b --variant adaptive
 ```
@@ -277,13 +277,14 @@ Matplotlib. These commands do not start Slurm jobs.
 ```bash
 source environment/activate.sh
 runs=results/runs/table1-order/sample250-seed42
-csv=results/tables/capcal_order_robustness.csv
+csv=results/tables/order_robustness/summary.csv
+mkdir -p "$(dirname "$csv")"
 python -m reproduction.experiments.export_order_robustness "$runs" > "${csv}.tmp" &&
     mv -- "${csv}.tmp" "$csv" &&
     python plot_order_robustness.py "$csv" --output-dir results/figures/order_robustness
 ```
 
-Outputs are the [summary CSV](results/tables/capcal_order_robustness.csv) and
+Outputs are the [summary CSV](results/tables/order_robustness/summary.csv) and
 [one PNG per model](results/figures/order_robustness/). The raw runs under
 `results/runs/table1-order/sample250-seed42/` follow
 `<model>/<dataset>/adaptive/<original-or-seedN>/` and are git-ignored.
@@ -318,7 +319,7 @@ python scripts/slurm/submit_table1.py --experiment table6 --models zephyr-7b-bet
     --datasets $D --variants adaptive --seconds-per-query 25
 python -m reproduction.experiments.derive_filtered --runs table6
 python -m reproduction.experiments.aggregate --experiment table6 --scorer pool --datasets $D \
-    --out results/tables/table6
+    --out results/tables/zephyr_rerankers
 ```
 
 Both models run at fp32 on H100 at about 21 s per query; the ten jobs cost about 750 SBU.
@@ -393,7 +394,8 @@ python -m reproduction.analysis.position_bias --shuffles-root results/runs/table
     --run-name psc-k10-capcal --label capcal                                                    # CapCal
 ```
 
-Outputs (heatmaps, mean rank per position, summary tables): `results/tables/rq3/<model>/`.
+Summary tables: `results/tables/shuffled_position_bias/<model>/`.
+Heatmaps and mean-rank figures: `results/figures/shuffled_position_bias/<model>/`.
 CapCal on the five DL sets costs about 900 SBU on MIG.
 
 ## Candidate-order robustness
@@ -407,7 +409,7 @@ Table 1 study changes query sampling where the cap applies.
 - Code: [`capcal_order_study.py`](src/reproduction/experiments/capcal_order_study.py),
   [`export_order_robustness.py`](src/reproduction/experiments/export_order_robustness.py)
   and [`plot_order_robustness.py`](plot_order_robustness.py).
-- Results: [summary CSV](results/tables/capcal_order_robustness.csv) and
+- Results: [summary CSV](results/tables/order_robustness/summary.csv) and
   [one figure per model](results/figures/order_robustness/).
 - The export matches complete queries across conditions and usable models. Qwen3-8B has
   usable comparisons on the five DL datasets but insufficient BEIR coverage in the
@@ -435,6 +437,9 @@ The controlled-position export on `rq6-debiasfirst` already distinguishes effect
 from bias: one-step CapCal narrows FIRST's best-worst position gap while lowering its
 mean nDCG@10; for DebiasFirst it lowers the mean and increases the gap. These conclusions
 are specific to that reader and test, not a universal result for every CapCal setup.
+
+Result exports use descriptive experiment names; config names and saved-run paths remain
+unchanged. See [the result directory guide and rename map](results/README.md).
 
 ## Repository layout
 

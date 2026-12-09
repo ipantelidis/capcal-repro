@@ -4,9 +4,11 @@ Updated: 9 December 2026. Team: Arthur van Campenhout, Mauro Dieters and Ippokra
 
 This overview connects our experiments to their code, branches, results and remaining paper tasks. The main work now is to reconcile protocols and result exports, then finish the figures and claims. Code being present does not establish that a run finished; an absent GitHub export does not establish that an experiment was never run.
 
+Result links for `main` use the renamed export directories described in [results/README.md](results/README.md). Config IDs and saved-run names retain their original names. Links into the two experiment branches retain those branches' existing paths.
+
 ## Branches and evidence status
 
-The experiment snapshots below were checked against GitHub on 9 December. Links to files use these exact commits so the evidence stays reproducible if a branch changes. Later documentation commits on `main` do not change these recorded experiment sources.
+The experiment snapshots below were checked against GitHub on 9 December. Code links use these exact commits so the evidence stays reproducible if a branch changes. Result links on `main` follow the renamed layout; the result contents and recorded experiment sources are unchanged.
 
 | Branch | Checked commit | Main contents |
 |---|---|---|
@@ -60,20 +62,20 @@ Paper references below use the current 10-page draft. Its research-question numb
 
 - Code and settings: [`table1.yaml`][table1-config], [`run_upstream.py`][run-upstream].
 - Setting: Qwen3-0.6B, Qwen3-8B and Qwen2.5-7B-Instruct; ten datasets; top 20 candidates; FP32; adaptive CapCal. The authors' protocol uses their candidate pools and pool-restricted scoring. Large BEIR sets use up to 500 queries for the original seed-42 comparison.
-- Results: [`results/tables/table1-exact/`][table1-exact] and [`results/tables/table1-significance/`][table1-significance].
+- Results: [`results/tables/main_reproduction/pool_restricted/`][table1-exact] and [`results/tables/main_reproduction/significance/`][table1-significance].
 - Paper task: choose the authoritative export for every headline number and record its sample and seed. Do not silently substitute the later robustness sample or five-seed mean.
 
 ### E02 Standard retrieval protocol and alternative scoring
 
 - Code: [`significance.py`][significance] defines separate `exact`, `authors` and `standard` settings. [`metrics.py`][metrics] implements the scorer distinction.
-- Results: [`results/tables/table1/`][table1-results] and the `*_adaptive_standard.csv` files in [the significance directory][table1-significance].
+- Results: [`results/tables/main_reproduction/aggregate/`][table1-results] and the `*_adaptive_standard.csv` files in [the significance directory][table1-significance].
 - Coverage issue: the checked Qwen3-0.6B standard significance export covers seven datasets: DL19-DL23, COVID and FiQA. Qwen3-8B and Qwen2.5-7B exports cover ten. Some aggregate Table 1 exports are also incomplete or stale.
 - Paper task: locate the remaining existing runs and regenerate consistent exports, or state the verified coverage. Do not infer completion from the configuration alone.
 
 ### E03 Five-seed study
 
 - Launch code: the `table1_*_5seeds.sbatch` scripts in [`scripts/slurm/`][slurm]. They run seeds 1-5 with `--num-queries 500`.
-- Results: [`table1_standard.csv`][five-seed-results], with 20 model-dataset rows for Qwen3-0.6B and Qwen2.5-7B-Instruct. No Qwen3-8B five-seed summary is included there.
+- Results: [`summary.csv`][five-seed-results], with 20 model-dataset rows for Qwen3-0.6B and Qwen2.5-7B-Instruct. No Qwen3-8B five-seed summary is included there.
 - Meaning: the seed changes inference seeding and query sampling where the cap applies. On datasets below the cap, the query set stays the same and repeated deterministic runs may have zero variation.
 - Important: this file uses full-judgment scoring but includes authors' candidate-pool names, such as `arguana-authors`. It is not evidence that the standard BM25 candidate pools were used.
 - Paper task: decide how these summaries enter the paper; keep sampling variation distinct from candidate-order variation and query-bootstrap intervals.
@@ -109,20 +111,20 @@ Paper references below use the current 10-page draft. Its research-question numb
 
 - Code and settings: [`table5.yaml`][psc-config], [`run_psc.py`][run-psc], [`psc.py`][psc-methods] and [`table5_report.py`][psc-report].
 - Design: ten permutations per query, the authors' uncalibrated decoding, Borda as the main aggregation; RRF and Kemeny can be evaluated from the saved rankings. The report checks matching query IDs against baseline and CapCal.
-- Results: [`results/tables/table5/`][psc-results].
+- Results: [`results/tables/psc/`][psc-results].
 - Paper task: use "no detected average difference" rather than claiming statistical equivalence. The committed data give CapCal minus PSC about +0.00039 nDCG@10, with a dataset-bootstrap interval approximately [-0.0214, +0.0234]. The original paper specifies ten shuffles; the missing detail is the complete implementation/aggregation setup.
 
 ### E09 Shuffled-list position bias
 
 - Code: the `base`, `capcal` and `sequence-ids` variants in [`table5.yaml`][psc-config]; [`position_bias.py`][position-analysis].
-- Results: [`results/tables/rq3/qwen3-0.6b/`][position-results]. Baseline outputs cover ten datasets; the committed CapCal outputs cover five DL datasets. The committed sequence-scoring result covers DL19 only.
+- Results: [`results/tables/shuffled_position_bias/qwen3-0.6b/`][position-results]. Baseline outputs cover ten datasets; the committed CapCal outputs cover five DL datasets. The committed sequence-scoring result covers DL19 only.
 - Matched calculation from the five DL count matrices: 302 queries, ten shuffles each, 3,020 rankings per system. Pooled TV is 0.4648 for baseline and 0.2586 for CapCal. The first input passage is selected first in 92.2% and 36.5% of rankings, respectively. The simulated random-ranking TV reference for this sample is about 0.0315, not 0.01.
 - Paper task: regenerate Table 7 and Figure 6 with matching coverage and aggregation; distinguish a random-ranking Kendall reference of 0.5 from an order-invariant reference of 0. Report the DL19-only sequence-scoring row separately unless more existing outputs are supplied.
 
 ### E10 Zephyr and RankZephyr
 
 - Code and settings: [`table6.yaml`][zephyr-config] and [`strip_digit_space_tokens` in upstream.py][upstream].
-- Results: [`results/tables/table6/`][zephyr-results]. Reported mean pool nDCG@10 is 0.4836 to 0.5128 for Zephyr and 0.7591 to 0.7545 for RankZephyr.
+- Results: [`results/tables/zephyr_rerankers/`][zephyr-results]. Reported mean pool nDCG@10 is 0.4836 to 0.5128 for Zephyr and 0.7591 to 0.7545 for RankZephyr.
 - Limitation: the rerank-trained Qwen3-0.6B checkpoint/recipe needed for that original-paper row is not available in the checked setup.
 - Paper task: state the tokenizer correction and the unavailable row explicitly. Avoid describing instruction-tuned Zephyr as entirely untrained; it is not trained specifically as the reranker under comparison.
 
@@ -158,7 +160,7 @@ Paper references below use the current 10-page draft. Its research-question numb
 
 - Code: [`capcal_order_study.py`][order-study], [`export_order_robustness.py`][order-export], the array scripts in [`scripts/slurm/`][slurm] and [`plot_order_robustness.py`][order-plot].
 - Design: up to 250 queries, a fixed query-sampling seed of 42, original order plus shuffled orders. Inference seed remains 42. The common comparison uses shuffle seeds 1-3; the separate Qwen3-0.6B analysis can use 1-5. Exports match successful queries across order conditions and usable models.
-- Results: [`capcal_order_robustness.csv`][order-results] and [`results/figures/order_robustness/`][order-figures].
+- Results: [`summary.csv`][order-results] and [`results/figures/order_robustness/`][order-figures].
 - Coverage: all three models have usable five-DL-set rows. Qwen3-8B has insufficient BEIR coverage in the checked CSV: no completed COVID/Climate-FEVER comparisons and only 52/250, 8/250 and 1/250 paired queries on NFCorpus, ArguAna and FiQA. Those are coverage failures, not zero gains.
 - Paper tasks: add a clearly scoped robustness result if it serves the argument; state the matched sample and missing coverage. This study tests sensitivity to candidate order, not a controlled sweep of the same relevant passage through every position. It differs from E03.
 
@@ -260,13 +262,13 @@ Assign owners together; do not infer them from commit authorship. Start by colle
 [extended-tests]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/tests/test_extended.py
 [table1-config]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/configs/experiments/table1.yaml
 [run-upstream]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/experiments/run_upstream.py
-[table1-exact]: https://github.com/ipantelidis/capcal-repro/tree/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/tables/table1-exact
-[table1-significance]: https://github.com/ipantelidis/capcal-repro/tree/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/tables/table1-significance
+[table1-exact]: results/tables/main_reproduction/pool_restricted/
+[table1-significance]: results/tables/main_reproduction/significance/
 [significance]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/evaluation/significance.py
 [metrics]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/evaluation/metrics.py
-[table1-results]: https://github.com/ipantelidis/capcal-repro/tree/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/tables/table1
+[table1-results]: results/tables/main_reproduction/aggregate/
 [slurm]: https://github.com/ipantelidis/capcal-repro/tree/4f4bc6543f661571a8b79da47b634c9007fa1a97/scripts/slurm
-[five-seed-results]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/tables/table1-standard/table1_standard.csv
+[five-seed-results]: results/tables/query_sampling_seeds/summary.csv
 [table3-config]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/configs/experiments/table3.yaml
 [extended]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/reranking/extended.py
 [paper-analysis]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/analysis/paper.py
@@ -275,16 +277,16 @@ Assign owners together; do not infer them from commit authorship. Start by colle
 [size-config]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/configs/experiments/size-bias.yaml
 [size-analysis]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/analysis/size_bias.py
 [size-plot]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/scripts/plots/gain_vs_size.py
-[size-results]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/figures/rq5/gain_vs_size.json
+[size-results]: results/tables/model_size/gain_vs_size.json
 [psc-config]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/configs/experiments/table5.yaml
 [run-psc]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/experiments/run_psc.py
 [psc-methods]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/experiments/psc.py
 [psc-report]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/experiments/table5_report.py
-[psc-results]: https://github.com/ipantelidis/capcal-repro/tree/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/tables/table5
+[psc-results]: results/tables/psc/
 [position-analysis]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/analysis/position_bias.py
-[position-results]: https://github.com/ipantelidis/capcal-repro/tree/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/tables/rq3/qwen3-0.6b
+[position-results]: results/tables/shuffled_position_bias/qwen3-0.6b/
 [zephyr-config]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/configs/experiments/table6.yaml
-[zephyr-results]: https://github.com/ipantelidis/capcal-repro/tree/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/tables/table6
+[zephyr-results]: results/tables/zephyr_rerankers/
 [rq6-decoding-config]: https://github.com/ipantelidis/capcal-repro/blob/3426c533bef5e9415dd030c121b3c49409c4a89b/configs/experiments/rq6-decoding.yaml
 [rq6-decoding-results]: https://github.com/ipantelidis/capcal-repro/tree/3426c533bef5e9415dd030c121b3c49409c4a89b/results/tables/rq6-decoding-significance
 [rq6-config]: https://github.com/ipantelidis/capcal-repro/blob/3426c533bef5e9415dd030c121b3c49409c4a89b/configs/experiments/rq6.yaml
@@ -312,6 +314,6 @@ Assign owners together; do not infer them from commit authorship. Start by colle
 [order-study]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/experiments/capcal_order_study.py
 [order-export]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/src/reproduction/experiments/export_order_robustness.py
 [order-plot]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/plot_order_robustness.py
-[order-results]: https://github.com/ipantelidis/capcal-repro/blob/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/tables/capcal_order_robustness.csv
-[order-figures]: https://github.com/ipantelidis/capcal-repro/tree/4f4bc6543f661571a8b79da47b634c9007fa1a97/results/figures/order_robustness
+[order-results]: results/tables/order_robustness/summary.csv
+[order-figures]: results/figures/order_robustness/
 [original-paper]: https://aclanthology.org/2026.acl-short.68.pdf

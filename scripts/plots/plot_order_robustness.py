@@ -12,7 +12,8 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 
 
-DEFAULT_CSV = Path(__file__).resolve().parent / "order_robustness" / "capcal_order_robustness.csv"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CSV = REPO_ROOT / "results" / "tables" / "order_robustness" / "summary.csv"
 DATASETS = {
     "dl19-qrels": "DL19", "dl20-qrels": "DL20", "dl21": "DL21", "dl22": "DL22", "dl23": "DL23",
     "covid-authors": "TREC-COVID", "climate-fever-authors": "Climate-FEVER", "nfcorpus-authors": "NFCorpus",
@@ -47,7 +48,14 @@ def render(model, rows, output, score_limits, gain_limits):
             available = int(row["paired_queries"])
             labels.append(f"{label}  (n={available})" if row["status"] == "complete" else label)
             if row["status"] != "complete":
-                note = f'Only {available}/{row["input_queries"]} paired (GPU memory)' if available else "GPU memory failure"
+                status = row["status"]
+                reason = " (GPU memory)" if status == "severe_gpu_oom_attrition" else ""
+                note = f'Only {available}/{row["input_queries"]} paired{reason}' if available else {
+                    "failed_gpu_oom": "GPU memory failure",
+                    "no_completed_runs": "No completed runs",
+                    "incomplete_runs": "Incomplete run set",
+                    "severe_query_attrition": "No paired queries",
+                }[status]
                 gains.text(.48, y, note, color=".42", ha="center", va="center", transform=gains.get_yaxis_transform())
                 y += 1
                 continue
@@ -101,9 +109,9 @@ def render(model, rows, output, score_limits, gain_limits):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", nargs="?", type=Path, default=DEFAULT_CSV, help="Path to the robustness summary CSV")
-    parser.add_argument("--output-dir", type=Path, help="Defaults to the CSV's directory")
+    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "figures" / "order_robustness")
     args = parser.parse_args()
-    output = args.output_dir or args.csv.parent
+    output = args.output_dir
 
     models = defaultdict(dict)
     with args.csv.open(encoding="utf-8-sig", newline="") as stream:
@@ -113,7 +121,8 @@ def main():
             model, dataset = row["model"], row["dataset"]
             if dataset in models[model]:
                 parser.error(f"Duplicate row for {model} / {dataset}")
-            if row["status"] not in ("complete", "failed_gpu_oom", "severe_gpu_oom_attrition"):
+            if row["status"] not in ("complete", "failed_gpu_oom", "severe_gpu_oom_attrition",
+                                      "no_completed_runs", "incomplete_runs", "severe_query_attrition"):
                 parser.error(f"Unrecognized run status for {model} / {dataset}")
             models[model][dataset] = row
 

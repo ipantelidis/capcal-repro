@@ -1,7 +1,8 @@
 """Figure: CapCal gain over Base by Qwen3 model size (RQ5).
 
 Reads the Table 1 runs (authors' setup, adaptive calibration) and writes
-``results/figures/rq5/gain_vs_size.{pdf,png,json}``. The gain is CapCal minus Base in pool
+``results/figures/model_size/gain_vs_size.{pdf,png}`` and the data in
+``results/tables/model_size/gain_vs_size.json``. The gain is CapCal minus Base in pool
 nDCG@10 per dataset; the interval is the bootstrap interval of its mean over the ten datasets,
 as in :mod:`reproduction.evaluation.significance`. Sized for one column of a two-column paper.
 """
@@ -113,10 +114,12 @@ def plot(rows: list[dict], out) -> None:
 
 
 def main() -> None:
-    out = paths.results_root() / "figures" / "rq5"
+    out = paths.results_root() / "figures" / "model_size"
     out.mkdir(parents=True, exist_ok=True)
     rows = gains_by_model()
-    (out / "gain_vs_size.json").write_text(json.dumps(rows, indent=1) + "\n")
+    tables = paths.results_root() / "tables" / "model_size"
+    tables.mkdir(parents=True, exist_ok=True)
+    (tables / "gain_vs_size.json").write_text(json.dumps(rows, indent=1) + "\n")
     plot(rows, out)
     for r in rows:
         print(
