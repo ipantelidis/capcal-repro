@@ -10,23 +10,64 @@ Reproducibility study of
 CapCal estimates the position prior of a generative listwise reranker by prompting it
 with placeholder passages, and subtracts that prior from the identifier probabilities
 during constrained decoding. This repository runs the authors' original code, unchanged,
-on candidate lists rebuilt exactly as their loaders build them, and evaluates every run
-with both the authors' scorer and standard TREC evaluation.
+on candidate lists rebuilt as their loaders build them, and evaluates runs with both
+the authors' scorer and full-qrels TREC evaluation. Tokenizer corrections and modified
+decoders are documented separately from the unchanged upstream source.
 
 Course project for *Information Retrieval 2* (MSc AI, University of Amsterdam, 2026–27).
 
-## Status
+## Start here
 
-| milestone | state |
+- [Experiment overview and paper checklist](EXPERIMENTS.md): 17 experiment groups, code and result links, evidence gaps, and 16 prioritised paper tasks.
+- [Quick start on Snellius](#quick-start-snellius): environment and data setup.
+- [Protocols and result status](#protocols-and-result-status): which inputs and scorer each result uses.
+- [Candidate-order robustness](#candidate-order-robustness): the fixed-sample shuffle study and its coverage.
+
+## Project status
+
+Evidence snapshot: **9 December 2026**. A result export being available means it can be
+inspected; it does not mean every raw run has been independently reproduced. Missing
+GitHub exports may exist in a colleague's local or cluster storage.
+
+| Work | Status and result location |
 |---|---|
-| environment, data and model acquisition | done |
-| adapter around the authors' code, faithfulness check | done |
-| Table 1 (main results, three models, ten datasets) | done |
-| model size: Qwen3-1.7B and Qwen3-4B added to Table 1 (not in the paper) | done |
-| Table 5 (comparison with PSC) | done |
-| Table 6 (Zephyr and RankZephyr) | done; the rerank-trained Qwen3-0.6B row is not reproducible |
-| extension | planned |
-| report (acmart, 10 pages) | planned |
+| Main reproduction and added Qwen3 sizes | Exports in [table1-exact](results/tables/table1-exact/) and [table1-significance](results/tables/table1-significance/). Standard-protocol coverage still needs reconciliation. |
+| Five-seed Table 1 study | [Summary CSV](results/tables/table1-standard/table1_standard.csv) covers Qwen3-0.6B and Qwen2.5-7B-Instruct. This is separate from candidate-order shuffling. |
+| Placeholders, identifiers and alpha/bracket ablations | Code is on `main`; the draft reports results. The corresponding aggregate exports still need linking. |
+| PSC and shuffled-list position bias | Exports in [table5](results/tables/table5/) and [rq3](results/tables/rq3/qwen3-0.6b/). Some bias rows have different dataset coverage. |
+| Zephyr and RankZephyr | Exports in [table6](results/tables/table6/); the original rerank-trained Qwen3-0.6B checkpoint is unavailable. |
+| FIRST, DebiasFirst, controlled positions and prior experiments | Code and result exports are on [`rq6-debiasfirst`](https://github.com/ipantelidis/capcal-repro/tree/rq6-debiasfirst), outside this `main` snapshot. |
+| Other model families | Code is on [`bias-per-family`](https://github.com/ipantelidis/capcal-repro/tree/bias-per-family); the draft's family-result exports need collecting. |
+| Candidate-order robustness | [Summary CSV](results/tables/capcal_order_robustness.csv) and [figures](results/figures/order_robustness/) are available. Qwen3-8B BEIR coverage is insufficient in this export. |
+| Paper | Draft available; evidence reconciliation, figures and wording remain. See the [paper checklist](EXPERIMENTS.md#paper-checklist). |
+
+### Where each branch fits
+
+| Branch | Contents | Experiment source snapshot |
+|---|---|---|
+| [`main`](https://github.com/ipantelidis/capcal-repro/tree/main) | Reproduction, model sizes, PSC, bias, five seeds and order robustness | [`4f4bc65`](https://github.com/ipantelidis/capcal-repro/commit/4f4bc6543f661571a8b79da47b634c9007fa1a97) |
+| [`rq6-debiasfirst`](https://github.com/ipantelidis/capcal-repro/tree/rq6-debiasfirst) | Trained rerankers, controlled position test and shuffle-prior corrections | [`3426c53`](https://github.com/ipantelidis/capcal-repro/commit/3426c533bef5e9415dd030c121b3c49409c4a89b) |
+| [`bias-per-family`](https://github.com/ipantelidis/capcal-repro/tree/bias-per-family) | Qwen3, Llama, Gemma and Mistral comparisons | [`188e918`](https://github.com/ipantelidis/capcal-repro/commit/188e91805ca4939ca016f72293bb5cbd7815f628) |
+
+The linked overview records exact commits and outputs. Work on the two extension branches
+must be read from those branches; it is not installed merely by cloning `main`.
+
+## Protocols and result status
+
+| Protocol | Candidate inputs | Scorer |
+|---|---|---|
+| Authors' reproduction | Rebuilt authors' pools, including qrels-order DL19/DL20 and authors' BEIR pools | Pool-restricted judgments |
+| Full judgments on authors' pools | The same authors' candidate lists | Full qrels; changing the scorer does not change the inputs |
+| Standard retrieval evaluation | Standard BM25 candidate pools; ArguAna self-document removed before truncation | Full qrels |
+
+The five-seed file named `table1_standard.csv` includes `*-authors` datasets. Here
+"standard" describes the **scorer**, not a change to standard BM25 input pools. The
+committed Qwen3-0.6B standard-protocol significance export covers seven datasets; the
+Qwen3-8B and Qwen2.5-7B exports cover ten. Treat incomplete exports as incomplete,
+not as zero scores.
+
+The result tables below retain the original seed-42 comparison with the published paper.
+Do not replace them with a five-seed mean or a different query sample without labeling it.
 
 ## Table 1 results
 
@@ -42,10 +83,12 @@ sets (in-domain) and the five BEIR sets (out-of-domain). Paper values in parenth
 | Qwen2.5-7B-Instruct | .6592 (.6603) | .6633 (.6623) | .3891 (.3950) | .4069 (.4157) |
 
 - Both Qwen3 baselines equal the paper to four decimals on 6 of 10 datasets.
-- CapCal improves the mean over the ten datasets for every model (paired t-test,
-  p ≤ 0.011), and the gain shrinks with model size.
-- With BM25 pools and standard evaluation the gains are about half as large, and
-  Qwen2.5-7B is no longer significant.
+- For the three models evaluated in the original paper, CapCal improves the mean over
+  the ten datasets under the authors' protocol (paired t-test, p ≤ 0.011). Adding the
+  intermediate Qwen3 sizes shows that the gain does not decrease monotonically with size.
+- Standard BM25/full-qrels exports show smaller gains for Qwen3-8B and Qwen2.5-7B;
+  the latter is not significant. The complete Qwen3-0.6B standard-protocol summary still
+  needs reconciling with the underlying runs.
 - ArguAna's large gain depends on keeping each query's own document in the pool.
 - Qwen3-1.7B and Qwen3-4B are our additions; the paper reports only 0.6B and 8B.
 
@@ -111,14 +154,17 @@ on 9 of 10 datasets.
 | ArguAna | .1910 | .1882 | .2361 | .2448 |
 | FiQA | .1637 | .1730 | .2187 | .2364 |
 
-- CapCal and PSC tie on average: CapCal minus PSC is +0.0004 over the ten datasets
-  (paired t-test, p = 0.98). PSC leads on 6 datasets; after Holm correction CapCal is
-  significantly better only on NFCorpus, ArguAna and FiQA.
-- PSC's mean gain over Base (+0.052, p = 0.012) equals CapCal's, at ten reranking passes per
-  query instead of two.
-- The paper does not describe its PSC setup. Ours decodes each shuffle with the authors'
-  constrained Base decoding and stores every ranking, so the aggregation can be swapped
-  offline: Borda is the main method, reciprocal rank fusion and Kemeny are reported too.
+- No average difference is detected between CapCal and PSC: CapCal minus PSC is +0.0004
+  over the ten datasets (paired t-test, p = 0.98). The dataset-bootstrap 95% interval is
+  approximately [-0.0214, +0.0234], so this is not an equivalence result. PSC leads on
+  6 datasets; after Holm correction CapCal is significantly better only on NFCorpus,
+  ArguAna and FiQA.
+- PSC's mean gain over Base (+0.052, p = 0.012) is close to CapCal's (+0.053), at ten
+  reranking passes per query instead of two.
+- The paper specifies ten shuffled prompts but not the complete decoding and aggregation
+  setup. Ours decodes each shuffle with the authors' constrained Base decoding and stores
+  every ranking: Borda is the main method; reciprocal rank fusion and Kemeny are also
+  evaluated offline.
 
 Tables, including the per-dataset significance tests: `results/tables/table5/`.
 
@@ -132,8 +178,9 @@ authors' scorer, averaged over the five sets. Paper values in parentheses.
 | Zephyr-7B-beta | .4836 (.4835) | .5128 (.5060) |
 | RankZephyr | .7591 (.7570) | .7545 (.7530) |
 
-- The paper's conclusion reproduces: calibration helps the untrained model (+.029, paper +.023)
-  and slightly hurts RankZephyr, which was fine-tuned on permuted inputs (-.005, paper -.004).
+- The reported direction reproduces: calibration helps Zephyr before reranking-specific
+  training (+.029, paper +.023) and slightly hurts RankZephyr, which was fine-tuned on
+  permuted inputs (-.005, paper -.004).
 - The released decoder cannot score identifiers with these tokenizers, which write "1" as a
   space token followed by the digit; every digit then maps to the space token and all
   candidates score zero. `strip_digit_space_tokens` removes that token from the identifier
@@ -313,22 +360,28 @@ that position is bias. The input is the stored rankings of `run_psc` (10 shuffle
 
 | measure | meaning | no bias |
 |---|---|---|
-| TV | total variation of P(output rank \| input position) from uniform, with a permutation null | about 0.01 |
+| TV | total variation of P(output rank \| input position) from uniform, with a permutation null | sample-size dependent; about 0.032 for the pooled 3,020 DL rankings |
 | Kendall | permutation sensitivity: Kendall tau distance between the outputs for two shuffles of one query | 0 |
 | top-1 from position 1 | how often the passage shown first is ranked first | 0.05 |
 
-Qwen3-0.6B on DL19 to DL23, same shuffles for both rankers:
+Qwen3-0.6B on the matched DL19-DL23 cohort: 302 queries, ten shuffles per query,
+3,020 rankings per system. TV and first-position rates below pool the five datasets;
+Kendall is averaged over queries.
 
 | ranker | TV | Kendall | top-1 from position 1 |
 |---|---|---|---|
-| Base (their decoding) | 0.47 | 0.48 | 0.92 |
-| CapCal (adaptive) | 0.26 | 0.43 | 0.36 |
+| Base (their decoding) | 0.465 | 0.48 | 0.922 |
+| CapCal (adaptive) | 0.259 | 0.43 | 0.365 |
 
-Calibration removes about half of the measured bias and the "[1] first" effect, but two shuffles of
-the same query still disagree on 43% of passage pairs. With their identifier scoring the bias forms
-blocks ([1], then [10]-[20], then [2]-[9]) because the closing bracket is scored for one-digit
-identifiers only; the `sequence-ids` variant scores it for all identifiers and leaves a smooth
-primacy bias of the same strength.
+CapCal reduces the pooled TV by about 44%, but substantial position dependence remains:
+two shuffles of the same query still disagree on about 43% of passage pairs. The random-ranking
+TV reference for this sample is about 0.032. The baseline summary's `all` entry pools ten
+datasets, while CapCal's `all` entry pools five; compare the matching DL subsets instead.
+
+The released identifier rule creates blocks ([1], then [10]-[20], then [2]-[9]) because it
+scores the closing bracket only for one-digit identifiers. The committed `sequence-ids`
+comparison scores the bracket for every identifier, but covers **DL19 only**. Its result
+should not be presented as a completed five-dataset comparison.
 
 ```bash
 for d in dl19-qrels dl20-qrels dl21 dl22-authors dl23-authors; do
@@ -343,6 +396,46 @@ python -m reproduction.analysis.position_bias --shuffles-root results/runs/table
 Outputs (heatmaps, mean rank per position, summary tables): `results/tables/rq3/<model>/`.
 CapCal on the five DL sets costs about 900 SBU on MIG.
 
+## Candidate-order robustness
+
+This study fixes a sample of up to 250 queries per dataset using query-sampling seed 42,
+then compares the original candidate order with shuffled orders of the same passages.
+Inference seed stays at 42. The common comparison uses shuffle seeds 1-3; the separate
+Qwen3-0.6B analysis can use 1-5. This tests passage-order sensitivity, whereas the five-seed
+Table 1 study changes query sampling where the cap applies.
+
+- Code: [`capcal_order_study.py`](src/reproduction/experiments/capcal_order_study.py),
+  [`export_order_robustness.py`](src/reproduction/experiments/export_order_robustness.py)
+  and [`plot_order_robustness.py`](plot_order_robustness.py).
+- Results: [summary CSV](results/tables/capcal_order_robustness.csv) and
+  [one figure per model](results/figures/order_robustness/).
+- The export matches complete queries across conditions and usable models. Qwen3-8B has
+  usable comparisons on the five DL datasets but insufficient BEIR coverage in the
+  checked export. Failure/attrition rows do not represent zero gain.
+- A shuffled-list analysis is not the controlled experiment that moves the same relevant
+  passage through every position. That experiment is on `rq6-debiasfirst`.
+
+## What remains for the paper
+
+The [full checklist](EXPERIMENTS.md#paper-checklist) has priorities, completion criteria
+and owner fields. The immediate work is to:
+
+1. Link each paper table and figure to an exact result export, configuration, commit,
+   candidate pool, scorer, query set and seed.
+2. Collect missing existing exports for the placeholder, alpha, size-bias and family
+   studies before deciding whether any new inference is needed.
+3. Reconcile standard-protocol coverage and the sampling, shuffling and controlled-position
+   studies. Keep the matched dataset scope attached to every bias statistic.
+4. Bring the verified trained-reranker and controlled-position results into the draft,
+   separating full decoding from the native-style single-step reader.
+5. Correct overstrong claims of equivalence or complete debiasing, then finish the figures,
+   research-question numbering, compute report and draft placeholders.
+
+The controlled-position export on `rq6-debiasfirst` already distinguishes effectiveness
+from bias: one-step CapCal narrows FIRST's best-worst position gap while lowering its
+mean nDCG@10; for DebiasFirst it lowers the mean and increases the gap. These conclusions
+are specific to that reader and test, not a universal result for every CapCal setup.
+
 ## Repository layout
 
 ```
@@ -355,6 +448,7 @@ configs/                       models (pinned revisions, Slurm resources) and ex
 scripts/slurm/                 job scripts and submitters
 tests/                         unit tests; `gpu` and `data` markers for the heavier ones
 results/tables/                aggregated tables (raw runs under results/runs are git-ignored)
+EXPERIMENTS.md                 cross-branch experiment inventory and paper checklist
 ```
 
 `docs/` holds the working notes and the reproduction log; it is git-ignored.
