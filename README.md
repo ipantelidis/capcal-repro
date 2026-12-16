@@ -398,7 +398,6 @@ Summary tables: `results/tables/shuffled_position_bias/<model>/`.
 Heatmaps and mean-rank figures: `results/figures/shuffled_position_bias/<model>/`.
 CapCal on the five DL sets costs about 900 SBU on MIG.
 
-<<<<<<< HEAD
 ## Candidate-order robustness
 
 This study fixes a sample of up to 250 queries per dataset using query-sampling seed 42,
@@ -441,7 +440,7 @@ are specific to that reader and test, not a universal result for every CapCal se
 
 Result exports use descriptive experiment names; config names and saved-run paths remain
 unchanged. See [the result directory guide and rename map](results/README.md).
-=======
+
 ## Model families
 
 Does CapCal hold beyond Qwen, and what does position bias look like in other families? One
@@ -547,7 +546,6 @@ per-family figures; `family_bias.json` records the first-step mass per row (`rea
 Common errors. "cached revision ... config pins": run step 2 again. "set
 strip_digit_space_token": the model config lacks the flag. "not one token per digit": the
 `authors` variant was asked for a tokenizer that cannot use it; use `sequence`.
->>>>>>> bias-per-family
 
 ## Repository layout
 
