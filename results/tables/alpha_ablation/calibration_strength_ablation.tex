@@ -1,0 +1,30 @@
+\begin{table}[t]
+\caption{Calibration strength, Qwen3-0.6B, mean nDCG@10 $\times$ 100 over DL19--DL23. $\bar\alpha$: $\alpha$ applied, averaged over all decoding steps. $\Delta$ base and $p$ (paired $t$-test, 302 queries) are against the uncalibrated ranking of the same decoding. $^\dagger$Our Table~1 runs; their $p$-values come from the $\beta = 10$ run, whose rankings are identical on 305 of the 308 queries. The paper reports no such ablation.}
+\label{tab:alpha}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Schedule & $\bar\alpha$ & nDCG@10 & $\Delta$ base & $p$ \\
+\midrule
+No calibration & 0.00 & 49.35 & -- & -- \\
+\multicolumn{5}{l}{\textit{Fixed $\alpha$}} \\
+\quad $\alpha = 0.5$ & 0.50 & 52.46 & $+$3.11 & $<$0.001 \\
+\quad $\alpha = 1.0$ & 1.00 & 53.75 & $+$4.40 & $<$0.001 \\
+\quad $\alpha = 2.0^\dagger$ & 2.00 & \textbf{55.17} & $+$5.82 & $<$0.001 \\
+\quad $\alpha = 3.0$ & 3.00 & 52.80 & $+$3.45 & 0.014 \\
+\multicolumn{5}{l}{\textit{$\min(\beta H / \log N, 2)$, released code}} \\
+\quad $\beta = 2.5$ & 1.91 & 54.92 & $+$5.57 & $<$0.001 \\
+\quad $\beta = 5$ (authors)$^\dagger$ & 2.00 & \textbf{55.17} & $+$5.81 & $<$0.001 \\
+\quad $\beta = 10$ & 2.00 & \textbf{55.17} & $+$5.82 & $<$0.001 \\
+\multicolumn{5}{l}{\textit{Other entropy schedules}} \\
+\quad $5 H / \log N$, no cap & 4.18 & 52.35 & $+$3.00 & 0.035 \\
+\quad $0.5\,H$ (paper's formula) & 0.89 & 53.78 & $+$4.43 & $<$0.001 \\
+\quad $1.0\,H$ (paper's formula) & 1.81 & 54.13 & $+$4.77 & $<$0.001 \\
+\midrule
+\multicolumn{5}{l}{\textit{Single \texttt{[} in the scoring context}} \\
+\quad No calibration & 0.00 & 54.90 & -- & -- \\
+\quad $\beta = 5$ (authors) & 1.97 & 56.08 & $+$1.18 & 0.137 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table}[t]
+\caption{Position bias per model family. [1] first: queries whose top-ranked passage is input position~1 (5\% without bias). TV: total variation of the output rank given the input position from uniform (random rankings: 0.18). Both on DL19 and DL20 (97 queries), where candidates are sorted by document id. Prior: mean placeholder probability of [1] at the first step (all DL queries); Real: the same with the real passages (DL19 and DL20); Cap: decoding steps with $\alpha = 2$. All rows score after the authors' doubled bracket \texttt{[[}, except ``one \texttt{[}'', which scores after a single \texttt{[}.}
+\label{tab:family-bias}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{[1] first (\%)} & \multicolumn{2}{c}{TV} & Prior & Real & Cap \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+Model & Scoring & Base & CapCal & Base & CapCal & [1] (\%) & [1] (\%) & (\%) \\
+\midrule
+Qwen3-4B & digits & 9.3 & 5.2 & 0.22 & 0.20 & 94.8 & 10.7 & 66 \\
+ & sequence & 9.3 & 5.2 & 0.21 & 0.20 & 95.7 & 11.1 & 66 \\
+Llama-3.2-3B & sequence & 2.1 & 6.2 & 0.35 & 0.33 & 2.9 & 7.2 & 99 \\
+Gemma-3-4B & digits & 2.1 & 6.2 & 0.30 & 0.28 & 0.0 & 2.2 & 47 \\
+ & sequence & 69.1 & 58.8 & 0.35 & 0.31 & 39.2 & 67.2 & 47 \\
+ & sequence, one \texttt{[} & 3.1 & 3.1 & 0.26 & 0.25 & 15.7 & 3.1 & 22 \\
+Mistral-7B & digits & 11.3 & 12.4 & 0.32 & 0.25 & 0.2 & 11.7 & 76 \\
+ & sequence & 11.3 & 12.4 & 0.33 & 0.26 & 0.2 & 12.3 & 71 \\
+\bottomrule
+\end{tabular}
+\end{table}

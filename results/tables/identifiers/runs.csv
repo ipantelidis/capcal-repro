@@ -1,0 +1,11 @@
+folder,experiment,model,dataset,variant,queries,failed_queries,derived_from,gpu,gpu_hours,sbu
+results/runs/table4/qwen3-0.6b/dl19-qrels/alpha-ids/seed42,table4,qwen3-0.6b,dl19-qrels,alpha-ids,43,0,,,0.343,
+results/runs/table4/qwen3-0.6b/dl19-qrels/numeric-sequence/seed42,table4,qwen3-0.6b,dl19-qrels,numeric-sequence,43,0,,,0.364,
+results/runs/table4/qwen3-0.6b/dl20-qrels/alpha-ids/seed42,table4,qwen3-0.6b,dl20-qrels,alpha-ids,54,0,,,0.433,
+results/runs/table4/qwen3-0.6b/dl20-qrels/numeric-sequence/seed42,table4,qwen3-0.6b,dl20-qrels,numeric-sequence,54,0,,,0.46,
+results/runs/table4/qwen3-0.6b/dl21/alpha-ids/seed42,table4,qwen3-0.6b,dl21,alpha-ids,53,0,,,0.413,
+results/runs/table4/qwen3-0.6b/dl21/numeric-sequence/seed42,table4,qwen3-0.6b,dl21,numeric-sequence,53,0,,,0.461,
+results/runs/table4/qwen3-0.6b/dl22-authors/alpha-ids/seed42,table4,qwen3-0.6b,dl22-authors,alpha-ids,75,0,dl22,,0.0,
+results/runs/table4/qwen3-0.6b/dl22-authors/numeric-sequence/seed42,table4,qwen3-0.6b,dl22-authors,numeric-sequence,75,0,dl22,,0.0,
+results/runs/table4/qwen3-0.6b/dl23-authors/alpha-ids/seed42,table4,qwen3-0.6b,dl23-authors,alpha-ids,77,0,dl23,,0.0,
+results/runs/table4/qwen3-0.6b/dl23-authors/numeric-sequence/seed42,table4,qwen3-0.6b,dl23-authors,numeric-sequence,77,0,dl23,,0.0,

@@ -1,0 +1,141 @@
+panel,measure,position,value,queries,rankings,source
+real passages,"mean P(ranked first), first decoding step, original order",1,0.5343713346732919,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",2,0.03290682432760114,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",3,0.019635001741586985,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",4,0.06031626102721025,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",5,0.03624049161732762,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",6,0.018485693881107056,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",7,0.02311159497441542,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",8,0.026900371572218626,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",9,0.011942543679640524,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",10,0.032633586317326185,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",11,0.009182725902263631,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",12,0.029177921014683583,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",13,0.013632244889678763,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",14,0.01787682070630906,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",15,0.04061838445138135,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",16,0.024597841543927027,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",17,0.018042158864788476,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",18,0.01666163402410487,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",19,0.008946294840520097,308,,ablation-alpha/norm-b10
+real passages,"mean P(ranked first), first decoding step, original order",20,0.024720269950617317,308,,ablation-alpha/norm-b10
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",1,0.6616817536775556,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",2,0.021993414896587536,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",3,0.019944406788326485,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",4,0.07124871842622532,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",5,0.018505899927591645,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",6,0.007992908931876928,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",7,0.01531266465107316,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",8,0.009751014056016218,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",9,0.003987041587125918,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",10,0.018521119489811187,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",11,0.005535169175165644,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",12,0.031660925457239815,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",13,0.007432549084102033,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",14,0.010938815321293528,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",15,0.02165552685269802,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",16,0.025832345873759967,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",17,0.020649832927159814,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",18,0.014128508153300934,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",19,0.004447136728030887,308,,table3/empty
+placeholder: empty (a space),"mean P(ranked first), first decoding step, original order",20,0.008780247995059135,308,,table3/empty
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",1,0.2294893324889921,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",2,0.005492874748432044,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",3,0.007698000490826961,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",4,0.057940707813268766,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",5,0.019521618135856508,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",6,0.006664757128018484,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",7,0.00818871376854998,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",8,0.006136529945528667,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",9,0.004435482048730345,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",10,0.08125420284648095,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",11,0.009935139690940765,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",12,0.04490690959497907,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",13,0.02469284741109214,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",14,0.030758259967831245,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",15,0.03747443976030436,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",16,0.11023506788127471,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",17,0.0585267027929813,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",18,0.11134756678593892,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",19,0.08821238948189285,308,,ablation-alpha/norm-b10
+placeholder: code default string,"mean P(ranked first), first decoding step, original order",20,0.057088457218079765,308,,ablation-alpha/norm-b10
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",1,0.2363768782308085,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",2,0.0029767451997920885,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",3,0.009270695655511267,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",4,0.06973076755247447,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",5,0.020541695198820886,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",6,0.005884787265087111,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",7,0.010223542424402921,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",8,0.007884227073480778,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",9,0.0055853221738590055,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",10,0.0883583589001244,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",11,0.009996095518758736,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",12,0.03754396392478151,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",13,0.018924532616890373,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",14,0.0339484653291244,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",15,0.03181728238795663,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",16,0.043913848773059004,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",17,0.05158045576773004,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",18,0.12239625326773194,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",19,0.1412251662294086,308,,table3/fixed-string-paper
+placeholder: paper string,"mean P(ranked first), first decoding step, original order",20,0.051820916510197275,308,,table3/fixed-string-paper
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",1,0.49453488867961987,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",2,0.01868640014729905,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",3,0.011349447266117607,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",4,0.08044825836084217,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",5,0.03172008379962905,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",6,0.01188669645249844,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",7,0.01530667832194219,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",8,0.017926616681877117,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",9,0.009138218538420803,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",10,0.04881770077956999,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",11,0.014828792634222095,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",12,0.029361214800570804,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",13,0.020799859490614074,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",14,0.022720438504910085,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",15,0.03965174077530399,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",16,0.03517152796716897,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",17,0.030448174048656688,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",18,0.02622805776699655,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",19,0.019167688683343106,308,,table3/passage1
+placeholder: passage[1] content,"mean P(ranked first), first decoding step, original order",20,0.02180751630039724,308,,table3/passage1
+"shuffled real passages, base",share of rankings that put this input position first,1,0.9221854304635762,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,2,0.0009933774834437086,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,3,0.0026490066225165563,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,4,0.004966887417218543,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,5,0.004966887417218543,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,6,0.0026490066225165563,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,7,0.003973509933774834,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,8,0.0026490066225165563,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,9,0.0006622516556291391,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,10,0.017880794701986755,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,11,0.001986754966887417,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,12,0.008278145695364239,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,13,0.001986754966887417,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,14,0.0013245033112582781,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,15,0.011920529801324504,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,16,0.004635761589403974,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,17,0.002980132450331126,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,18,0.0013245033112582781,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,19,0.0009933774834437086,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, base",share of rankings that put this input position first,20,0.0009933774834437086,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/base_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,1,0.3652317880794702,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,2,0.14867549668874172,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,3,0.03609271523178808,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,4,0.03774834437086093,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,5,0.05397350993377483,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,6,0.04403973509933775,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,7,0.04768211920529802,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,8,0.0913907284768212,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,9,0.0195364238410596,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,10,0.025165562913907286,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,11,0.004635761589403974,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,12,0.015894039735099338,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,13,0.0076158940397350995,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,14,0.005298013245033113,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,15,0.08211920529801324,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,16,0.002980132450331126,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,17,0.007947019867549669,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,18,0.00033112582781456954,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,19,0.0013245033112582781,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv
+"shuffled real passages, capcal",share of rankings that put this input position first,20,0.002317880794701987,302,3020,results/tables/shuffled_position_bias/qwen3-0.6b/capcal_*_counts.csv

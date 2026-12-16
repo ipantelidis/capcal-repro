@@ -1,0 +1,22 @@
+\begin{table}[t]
+\caption{Position bias per model size. [1] first: queries whose top-ranked passage is input position~1 (5\% without bias). TV: total variation of the output rank given the input position from uniform (random rankings: 0.18). Both on DL19 and DL20 (97 queries), where candidates are sorted by document id. Prior: mean placeholder probability of [1] at the first step; Cap: decoding steps with $\alpha = 2$ (both on all 308 queries).}
+\label{tab:size-bias}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{[1] first (\%)} & \multicolumn{2}{c}{TV} & Prior & Cap \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+Model & Context & Base & CapCal & Base & CapCal & [1] (\%) & (\%) \\
+\midrule
+Qwen3-0.6B & \texttt{[[} & 89.7 & 36.1 & 0.48 & 0.30 & 22.9 & 99 \\
+ & \texttt{[} & 35.1 & 28.9 & 0.33 & 0.28 & 5.4 & 96 \\
+Qwen3-1.7B & \texttt{[[} & 51.5 & 6.2 & 0.43 & 0.28 & 95.8 & 87 \\
+ & \texttt{[} & 38.1 & 7.2 & 0.29 & 0.25 & 98.7 & 53 \\
+Qwen3-4B & \texttt{[[} & 9.3 & 5.2 & 0.22 & 0.20 & 94.8 & 66 \\
+ & \texttt{[} & 10.3 & 3.1 & 0.22 & 0.20 & 98.8 & 44 \\
+Qwen3-8B & \texttt{[[} & 5.2 & 0.0 & 0.29 & 0.23 & 90.2 & 72 \\
+ & \texttt{[} & 6.2 & 1.0 & 0.23 & 0.22 & 98.3 & 44 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{CapCal gain per model family. Digits: the authors' identifier scoring (not valid for Llama, whose tokenizer writes 10--20 as one token); sequence: $P(\text{label}, \texttt{]})$ for every model. Base and CapCal: nDCG@10 $\times$ 100, mean of the five DL sets. $\Delta$: mean per-query gain over all 302 queries, with bootstrap 95\% CI and Holm-corrected paired $t$-test. All rows score after the authors' doubled bracket \texttt{[[}, except ``one \texttt{[}'', which scores after a single \texttt{[}.}
+\label{tab:family-gain}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrcr}
+\toprule
+Model & Scoring & Base & CapCal & $\Delta$ & 95\% CI & $p$ \\
+\midrule
+Qwen3-4B & digits & 69.00 & 69.17 & $+$0.15 & [$-$0.63, $+$0.93] & 1.000 \\
+ & sequence & 68.77 & 69.10 & $+$0.37 & [$-$0.38, $+$1.12] & 1.000 \\
+Llama-3.2-3B & sequence & 54.86 & 55.17 & $+$0.59 & [$-$1.28, $+$2.37] & 1.000 \\
+Gemma-3-4B & digits & 57.58 & 58.62 & $+$0.84 & [$-$0.64, $+$2.35] & 1.000 \\
+ & sequence & 55.33 & 54.25 & $-$1.68 & [$-$3.52, $+$0.15] & 0.514 \\
+ & sequence, one \texttt{[} & 64.59 & 64.32 & $-$0.33 & [$-$0.93, $+$0.20] & 1.000 \\
+Mistral-7B & digits & 56.29 & 58.96 & $+$3.00 & [$+$1.62, $+$4.43] & $<$0.001 \\
+ & sequence & 58.00 & 58.41 & $+$0.57 & [$-$0.64, $+$1.80] & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
