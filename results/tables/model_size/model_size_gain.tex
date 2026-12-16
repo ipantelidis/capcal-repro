@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{CapCal gain per model size with the released scoring context (\texttt{[[}) and a single bracket (\texttt{[}). Base and CapCal: nDCG@10 $\times$ 100, mean of the five DL sets. $\Delta$: mean per-query gain over all 302 queries, with bootstrap 95\% CI and Holm-corrected paired $t$-test.}
+\label{tab:size-gain}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrcr}
+\toprule
+Model & Context & Base & CapCal & $\Delta$ & 95\% CI & $p$ \\
+\midrule
+Qwen3-0.6B & \texttt{[[} & 49.35 & 55.17 & $+$5.68 & [$+$3.65, $+$7.69] & $<$0.001 \\
+ & \texttt{[} & 54.90 & 56.08 & $+$1.36 & [$-$0.42, $+$3.10] & 0.412 \\
+Qwen3-1.7B & \texttt{[[} & 55.52 & 58.90 & $+$3.36 & [$+$1.58, $+$5.12] & 0.002 \\
+ & \texttt{[} & 61.83 & 63.10 & $+$1.11 & [$-$0.08, $+$2.32] & 0.288 \\
+Qwen3-4B & \texttt{[[} & 69.00 & 69.17 & $+$0.15 & [$-$0.63, $+$0.93] & 0.718 \\
+ & \texttt{[} & 68.90 & 69.78 & $+$0.76 & [0.00, $+$1.55] & 0.288 \\
+Qwen3-8B & \texttt{[[} & 66.55 & 68.68 & $+$1.98 & [$+$0.72, $+$3.16] & 0.009 \\
+ & \texttt{[} & 68.35 & 69.19 & $+$0.75 & [$-$0.29, $+$1.92] & 0.412 \\
+\bottomrule
+\end{tabular}
+\end{table}

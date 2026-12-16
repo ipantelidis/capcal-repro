@@ -1,0 +1,15 @@
+# Mistral-7B-Instruct-v0.3, the Mistral family in the family-bias experiment. Gated: accept
+# the terms on the Hub first. Like Zephyr, its tokenizer encodes "1" as a space marker plus
+# the digit, so the released decoder needs the leading marker removed from its identifier
+# table (strip_digit_space_tokens). Inside the prompt the digits carry no marker, which is
+# what the extended class scores (label_token_ids). fp32 7B -> H100.
+key: mistral-7b-instruct-v0.3
+repo_id: mistralai/Mistral-7B-Instruct-v0.3
+revision: c170c708c41dac9275d15a8fff4eca08d52bab71
+params_b: 7.2
+strip_digit_space_token: true
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 120G
+  cpus: 16

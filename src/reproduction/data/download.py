@@ -39,6 +39,10 @@ MODELS: dict[str, str] = {
     "qwen2.5-7b-instruct": "Qwen/Qwen2.5-7B-Instruct",
     "zephyr-7b-beta": "HuggingFaceH4/zephyr-7b-beta",
     "rank-zephyr-7b": "castorini/rank_zephyr_7b_v1_full",
+    # family-bias experiment (gated: accept each licence on the Hub, then log in)
+    "llama-3.2-3b-instruct": "meta-llama/Llama-3.2-3B-Instruct",
+    "gemma-3-4b-it": "google/gemma-3-4b-it",
+    "mistral-7b-instruct-v0.3": "mistralai/Mistral-7B-Instruct-v0.3",
 }
 
 # Only weights in safetensors format plus tokenizer/config files; skips duplicate
@@ -228,6 +232,16 @@ def _model_cache_ready(repo_id: str, revision: str) -> Path | None:
     return snapshot
 
 
+def _pinned_revision(key: str) -> str | None:
+    """The revision configs/models/<key>.yaml pins, so the runner's revision check passes."""
+    from reproduction.config import load_model
+
+    try:
+        return load_model(key)["revision"]
+    except FileNotFoundError:
+        return None
+
+
 def download_models(keys: list[str], force: bool = False) -> None:
     from huggingface_hub import HfApi, snapshot_download
 
@@ -242,15 +256,18 @@ def download_models(keys: list[str], force: bool = False) -> None:
             if cached_snapshot is not None:
                 entry["local_path"] = str(cached_snapshot)
                 _save_manifest(manifest)
-                log.info("model      %-24s already present (%s), skipping", key, entry["revision"][:12])
+                log.info(
+                    "model      %-24s already present (%s), skipping", key, entry["revision"][:12]
+                )
                 continue
-        info = api.model_info(repo_id)
-        revision = info.sha
+        revision = _pinned_revision(key) or api.model_info(repo_id).sha
         log.info("model      %-24s downloading %s @ %s", key, repo_id, revision[:12])
         local_path = snapshot_download(
             repo_id=repo_id,
             revision=revision,
             allow_patterns=_MODEL_ALLOW_PATTERNS,
+            # Mistral ships the same weights twice; transformers reads the sharded files
+            ignore_patterns=["consolidated*"],
         )
         _ensure_main_ref(local_path, revision)
         size = sum(p.stat().st_size for p in Path(local_path).rglob("*") if p.is_file())

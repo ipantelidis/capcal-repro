@@ -1,0 +1,72 @@
+folder,experiment,model,dataset,variant,queries,failed_queries,derived_from,gpu,gpu_hours,sbu
+results/runs/family-bias/gemma-3-4b-it/dl19-qrels/authors/seed42,family-bias,gemma-3-4b-it,dl19-qrels,authors,43,0,,NVIDIA H100,0.349,67
+results/runs/family-bias/gemma-3-4b-it/dl19-qrels/sequence/seed42,family-bias,gemma-3-4b-it,dl19-qrels,sequence,43,0,,NVIDIA H100,0.411,79
+results/runs/family-bias/gemma-3-4b-it/dl19-qrels/sequence-single/seed42,family-bias,gemma-3-4b-it,dl19-qrels,sequence-single,43,0,,NVIDIA H100,0.377,72
+results/runs/family-bias/gemma-3-4b-it/dl20-qrels/authors/seed42,family-bias,gemma-3-4b-it,dl20-qrels,authors,54,0,,NVIDIA H100,0.436,84
+results/runs/family-bias/gemma-3-4b-it/dl20-qrels/sequence/seed42,family-bias,gemma-3-4b-it,dl20-qrels,sequence,54,0,,NVIDIA H100,0.511,98
+results/runs/family-bias/gemma-3-4b-it/dl20-qrels/sequence-single/seed42,family-bias,gemma-3-4b-it,dl20-qrels,sequence-single,54,0,,NVIDIA H100,0.472,91
+results/runs/family-bias/gemma-3-4b-it/dl21/authors/seed42,family-bias,gemma-3-4b-it,dl21,authors,53,0,,NVIDIA H100,0.435,83
+results/runs/family-bias/gemma-3-4b-it/dl21/sequence/seed42,family-bias,gemma-3-4b-it,dl21,sequence,53,0,,NVIDIA H100,0.503,96
+results/runs/family-bias/gemma-3-4b-it/dl21/sequence-single/seed42,family-bias,gemma-3-4b-it,dl21,sequence-single,53,0,,NVIDIA H100,0.473,91
+results/runs/family-bias/gemma-3-4b-it/dl22/authors/seed42,family-bias,gemma-3-4b-it,dl22,authors,76,0,,NVIDIA H100,0.599,115
+results/runs/family-bias/gemma-3-4b-it/dl22/sequence/seed42,family-bias,gemma-3-4b-it,dl22,sequence,76,0,,NVIDIA H100,0.732,141
+results/runs/family-bias/gemma-3-4b-it/dl22/sequence-single/seed42,family-bias,gemma-3-4b-it,dl22,sequence-single,76,0,,NVIDIA H100,0.674,129
+results/runs/family-bias/gemma-3-4b-it/dl22-authors/authors/seed42,family-bias,gemma-3-4b-it,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/family-bias/gemma-3-4b-it/dl22-authors/sequence/seed42,family-bias,gemma-3-4b-it,dl22-authors,sequence,75,0,dl22,,0.0,
+results/runs/family-bias/gemma-3-4b-it/dl22-authors/sequence-single/seed42,family-bias,gemma-3-4b-it,dl22-authors,sequence-single,75,0,dl22,,0.0,
+results/runs/family-bias/gemma-3-4b-it/dl23/authors/seed42,family-bias,gemma-3-4b-it,dl23,authors,82,0,,NVIDIA H100,0.664,127
+results/runs/family-bias/gemma-3-4b-it/dl23/sequence/seed42,family-bias,gemma-3-4b-it,dl23,sequence,82,0,,NVIDIA H100,0.799,153
+results/runs/family-bias/gemma-3-4b-it/dl23/sequence-single/seed42,family-bias,gemma-3-4b-it,dl23,sequence-single,82,0,,NVIDIA H100,0.739,142
+results/runs/family-bias/gemma-3-4b-it/dl23-authors/authors/seed42,family-bias,gemma-3-4b-it,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/family-bias/gemma-3-4b-it/dl23-authors/sequence/seed42,family-bias,gemma-3-4b-it,dl23-authors,sequence,77,0,dl23,,0.0,
+results/runs/family-bias/gemma-3-4b-it/dl23-authors/sequence-single/seed42,family-bias,gemma-3-4b-it,dl23-authors,sequence-single,77,0,dl23,,0.0,
+results/runs/family-bias/llama-3.2-3b-instruct/dl19-qrels/sequence/seed42,family-bias,llama-3.2-3b-instruct,dl19-qrels,sequence,43,0,,NVIDIA H100,0.212,41
+results/runs/family-bias/llama-3.2-3b-instruct/dl20-qrels/sequence/seed42,family-bias,llama-3.2-3b-instruct,dl20-qrels,sequence,54,0,,NVIDIA H100,0.261,50
+results/runs/family-bias/llama-3.2-3b-instruct/dl21/sequence/seed42,family-bias,llama-3.2-3b-instruct,dl21,sequence,53,0,,NVIDIA H100,0.262,50
+results/runs/family-bias/llama-3.2-3b-instruct/dl22/sequence/seed42,family-bias,llama-3.2-3b-instruct,dl22,sequence,76,0,,NVIDIA H100,0.376,72
+results/runs/family-bias/llama-3.2-3b-instruct/dl22-authors/sequence/seed42,family-bias,llama-3.2-3b-instruct,dl22-authors,sequence,75,0,dl22,,0.0,
+results/runs/family-bias/llama-3.2-3b-instruct/dl23/sequence/seed42,family-bias,llama-3.2-3b-instruct,dl23,sequence,82,0,,NVIDIA H100,0.413,79
+results/runs/family-bias/llama-3.2-3b-instruct/dl23-authors/sequence/seed42,family-bias,llama-3.2-3b-instruct,dl23-authors,sequence,77,0,dl23,,0.0,
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl19-qrels/authors/seed42,family-bias,mistral-7b-instruct-v0.3,dl19-qrels,authors,43,0,,NVIDIA H100,0.25,48
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl19-qrels/sequence/seed42,family-bias,mistral-7b-instruct-v0.3,dl19-qrels,sequence,43,0,,NVIDIA H100,0.297,57
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl20-qrels/authors/seed42,family-bias,mistral-7b-instruct-v0.3,dl20-qrels,authors,54,0,,NVIDIA H100,0.32,61
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl20-qrels/sequence/seed42,family-bias,mistral-7b-instruct-v0.3,dl20-qrels,sequence,54,0,,NVIDIA H100,0.377,72
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl21/authors/seed42,family-bias,mistral-7b-instruct-v0.3,dl21,authors,53,0,,NVIDIA H100,0.304,58
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl21/sequence/seed42,family-bias,mistral-7b-instruct-v0.3,dl21,sequence,53,0,,NVIDIA H100,0.364,70
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl22/authors/seed42,family-bias,mistral-7b-instruct-v0.3,dl22,authors,76,0,,NVIDIA H100,0.44,84
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl22/sequence/seed42,family-bias,mistral-7b-instruct-v0.3,dl22,sequence,76,0,,NVIDIA H100,0.517,99
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl22-authors/authors/seed42,family-bias,mistral-7b-instruct-v0.3,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl22-authors/sequence/seed42,family-bias,mistral-7b-instruct-v0.3,dl22-authors,sequence,75,0,dl22,,0.0,
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl23/authors/seed42,family-bias,mistral-7b-instruct-v0.3,dl23,authors,82,0,,NVIDIA H100,0.474,91
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl23/sequence/seed42,family-bias,mistral-7b-instruct-v0.3,dl23,sequence,82,0,,NVIDIA H100,0.564,108
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl23-authors/authors/seed42,family-bias,mistral-7b-instruct-v0.3,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/family-bias/mistral-7b-instruct-v0.3/dl23-authors/sequence/seed42,family-bias,mistral-7b-instruct-v0.3,dl23-authors,sequence,77,0,dl23,,0.0,
+results/runs/family-bias/qwen3-4b/dl19-qrels/sequence/seed42,family-bias,qwen3-4b,dl19-qrels,sequence,43,0,,NVIDIA H100,0.345,66
+results/runs/family-bias/qwen3-4b/dl20-qrels/sequence/seed42,family-bias,qwen3-4b,dl20-qrels,sequence,54,0,,NVIDIA H100,0.427,82
+results/runs/family-bias/qwen3-4b/dl21/sequence/seed42,family-bias,qwen3-4b,dl21,sequence,53,0,,NVIDIA H100,0.425,82
+results/runs/family-bias/qwen3-4b/dl22/sequence/seed42,family-bias,qwen3-4b,dl22,sequence,76,0,,NVIDIA H100,0.611,117
+results/runs/family-bias/qwen3-4b/dl22-authors/sequence/seed42,family-bias,qwen3-4b,dl22-authors,sequence,75,0,dl22,,0.0,
+results/runs/family-bias/qwen3-4b/dl23/sequence/seed42,family-bias,qwen3-4b,dl23,sequence,82,0,,NVIDIA H100,0.657,126
+results/runs/family-bias/qwen3-4b/dl23-authors/sequence/seed42,family-bias,qwen3-4b,dl23-authors,sequence,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-0.6b/dl19-qrels/authors/seed42,size-bias,qwen3-0.6b,dl19-qrels,authors,43,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.31,
+results/runs/size-bias/qwen3-0.6b/dl20-qrels/authors/seed42,size-bias,qwen3-0.6b,dl20-qrels,authors,54,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.394,
+results/runs/size-bias/qwen3-0.6b/dl21/authors/seed42,size-bias,qwen3-0.6b,dl21,authors,53,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.375,
+results/runs/size-bias/qwen3-0.6b/dl22-authors/authors/seed42,size-bias,qwen3-0.6b,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-0.6b/dl23-authors/authors/seed42,size-bias,qwen3-0.6b,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-1.7b/dl19-qrels/authors/seed42,size-bias,qwen3-1.7b,dl19-qrels,authors,43,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.333,
+results/runs/size-bias/qwen3-1.7b/dl20-qrels/authors/seed42,size-bias,qwen3-1.7b,dl20-qrels,authors,54,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.415,
+results/runs/size-bias/qwen3-1.7b/dl21/authors/seed42,size-bias,qwen3-1.7b,dl21,authors,53,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.397,
+results/runs/size-bias/qwen3-1.7b/dl22-authors/authors/seed42,size-bias,qwen3-1.7b,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-1.7b/dl23-authors/authors/seed42,size-bias,qwen3-1.7b,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-4b/dl19-qrels/authors/seed42,size-bias,qwen3-4b,dl19-qrels,authors,43,0,,NVIDIA A100-SXM4-40GB,0.409,
+results/runs/size-bias/qwen3-4b/dl20-qrels/authors/seed42,size-bias,qwen3-4b,dl20-qrels,authors,54,0,,NVIDIA A100-SXM4-40GB,0.52,
+results/runs/size-bias/qwen3-4b/dl21/authors/seed42,size-bias,qwen3-4b,dl21,authors,53,0,,NVIDIA A100-SXM4-40GB,0.495,
+results/runs/size-bias/qwen3-4b/dl22/authors/seed42,size-bias,qwen3-4b,dl22,authors,76,0,,NVIDIA A100-SXM4-40GB,0.705,
+results/runs/size-bias/qwen3-4b/dl22-authors/authors/seed42,size-bias,qwen3-4b,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-4b/dl23/authors/seed42,size-bias,qwen3-4b,dl23,authors,82,0,,NVIDIA A100-SXM4-40GB,0.738,
+results/runs/size-bias/qwen3-4b/dl23-authors/authors/seed42,size-bias,qwen3-4b,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-8b/dl19-qrels/authors/seed42,size-bias,qwen3-8b,dl19-qrels,authors,43,0,,NVIDIA H100,0.3,58
+results/runs/size-bias/qwen3-8b/dl20-qrels/authors/seed42,size-bias,qwen3-8b,dl20-qrels,authors,54,0,,NVIDIA H100,0.389,75
+results/runs/size-bias/qwen3-8b/dl21/authors/seed42,size-bias,qwen3-8b,dl21,authors,53,0,,NVIDIA H100,0.379,73
+results/runs/size-bias/qwen3-8b/dl22-authors/authors/seed42,size-bias,qwen3-8b,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-8b/dl23-authors/authors/seed42,size-bias,qwen3-8b,dl23-authors,authors,77,0,dl23,,0.0,

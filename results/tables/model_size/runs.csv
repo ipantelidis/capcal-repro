@@ -1,0 +1,57 @@
+folder,experiment,model,dataset,variant,queries,failed_queries,derived_from,gpu,gpu_hours,sbu
+results/runs/size-bias/qwen3-0.6b/dl19-qrels/authors/seed42,size-bias,qwen3-0.6b,dl19-qrels,authors,43,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.31,
+results/runs/size-bias/qwen3-0.6b/dl19-qrels/single-bracket/seed42,size-bias,qwen3-0.6b,dl19-qrels,single-bracket,43,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.287,
+results/runs/size-bias/qwen3-0.6b/dl20-qrels/authors/seed42,size-bias,qwen3-0.6b,dl20-qrels,authors,54,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.394,
+results/runs/size-bias/qwen3-0.6b/dl20-qrels/single-bracket/seed42,size-bias,qwen3-0.6b,dl20-qrels,single-bracket,54,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.36,
+results/runs/size-bias/qwen3-0.6b/dl21/authors/seed42,size-bias,qwen3-0.6b,dl21,authors,53,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.375,
+results/runs/size-bias/qwen3-0.6b/dl21/single-bracket/seed42,size-bias,qwen3-0.6b,dl21,single-bracket,53,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.351,
+results/runs/size-bias/qwen3-0.6b/dl22/authors/seed42,size-bias,qwen3-0.6b,dl22,authors,76,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.534,
+results/runs/size-bias/qwen3-0.6b/dl22/single-bracket/seed42,size-bias,qwen3-0.6b,dl22,single-bracket,76,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.505,
+results/runs/size-bias/qwen3-0.6b/dl22-authors/authors/seed42,size-bias,qwen3-0.6b,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-0.6b/dl22-authors/single-bracket/seed42,size-bias,qwen3-0.6b,dl22-authors,single-bracket,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-0.6b/dl23/authors/seed42,size-bias,qwen3-0.6b,dl23,authors,82,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.606,
+results/runs/size-bias/qwen3-0.6b/dl23/single-bracket/seed42,size-bias,qwen3-0.6b,dl23,single-bracket,82,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.54,
+results/runs/size-bias/qwen3-0.6b/dl23-authors/authors/seed42,size-bias,qwen3-0.6b,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-0.6b/dl23-authors/single-bracket/seed42,size-bias,qwen3-0.6b,dl23-authors,single-bracket,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-1.7b/dl19-qrels/authors/seed42,size-bias,qwen3-1.7b,dl19-qrels,authors,43,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.333,
+results/runs/size-bias/qwen3-1.7b/dl19-qrels/single-bracket/seed42,size-bias,qwen3-1.7b,dl19-qrels,single-bracket,43,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.308,
+results/runs/size-bias/qwen3-1.7b/dl20-qrels/authors/seed42,size-bias,qwen3-1.7b,dl20-qrels,authors,54,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.415,
+results/runs/size-bias/qwen3-1.7b/dl20-qrels/single-bracket/seed42,size-bias,qwen3-1.7b,dl20-qrels,single-bracket,54,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.383,
+results/runs/size-bias/qwen3-1.7b/dl21/authors/seed42,size-bias,qwen3-1.7b,dl21,authors,53,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.397,
+results/runs/size-bias/qwen3-1.7b/dl21/single-bracket/seed42,size-bias,qwen3-1.7b,dl21,single-bracket,53,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.385,
+results/runs/size-bias/qwen3-1.7b/dl22/authors/seed42,size-bias,qwen3-1.7b,dl22,authors,76,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.571,
+results/runs/size-bias/qwen3-1.7b/dl22/single-bracket/seed42,size-bias,qwen3-1.7b,dl22,single-bracket,76,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.549,
+results/runs/size-bias/qwen3-1.7b/dl22-authors/authors/seed42,size-bias,qwen3-1.7b,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-1.7b/dl22-authors/single-bracket/seed42,size-bias,qwen3-1.7b,dl22-authors,single-bracket,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-1.7b/dl23/authors/seed42,size-bias,qwen3-1.7b,dl23,authors,82,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.626,
+results/runs/size-bias/qwen3-1.7b/dl23/single-bracket/seed42,size-bias,qwen3-1.7b,dl23,single-bracket,82,0,,NVIDIA A100-SXM4-40GB MIG 3g.20gb,0.595,
+results/runs/size-bias/qwen3-1.7b/dl23-authors/authors/seed42,size-bias,qwen3-1.7b,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-1.7b/dl23-authors/single-bracket/seed42,size-bias,qwen3-1.7b,dl23-authors,single-bracket,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-4b/dl19-qrels/authors/seed42,size-bias,qwen3-4b,dl19-qrels,authors,43,0,,NVIDIA A100-SXM4-40GB,0.409,
+results/runs/size-bias/qwen3-4b/dl19-qrels/single-bracket/seed42,size-bias,qwen3-4b,dl19-qrels,single-bracket,43,0,,NVIDIA A100-SXM4-40GB,0.381,
+results/runs/size-bias/qwen3-4b/dl20-qrels/authors/seed42,size-bias,qwen3-4b,dl20-qrels,authors,54,0,,NVIDIA A100-SXM4-40GB,0.52,
+results/runs/size-bias/qwen3-4b/dl20-qrels/single-bracket/seed42,size-bias,qwen3-4b,dl20-qrels,single-bracket,54,0,,NVIDIA A100-SXM4-40GB,0.492,
+results/runs/size-bias/qwen3-4b/dl21/authors/seed42,size-bias,qwen3-4b,dl21,authors,53,0,,NVIDIA A100-SXM4-40GB,0.495,
+results/runs/size-bias/qwen3-4b/dl21/single-bracket/seed42,size-bias,qwen3-4b,dl21,single-bracket,53,0,,NVIDIA A100-SXM4-40GB,0.47,
+results/runs/size-bias/qwen3-4b/dl22/authors/seed42,size-bias,qwen3-4b,dl22,authors,76,0,,NVIDIA A100-SXM4-40GB,0.705,
+results/runs/size-bias/qwen3-4b/dl22/single-bracket/seed42,size-bias,qwen3-4b,dl22,single-bracket,76,0,,NVIDIA A100-SXM4-40GB,0.681,
+results/runs/size-bias/qwen3-4b/dl22-authors/authors/seed42,size-bias,qwen3-4b,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-4b/dl22-authors/single-bracket/seed42,size-bias,qwen3-4b,dl22-authors,single-bracket,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-4b/dl23/authors/seed42,size-bias,qwen3-4b,dl23,authors,82,0,,NVIDIA A100-SXM4-40GB,0.738,
+results/runs/size-bias/qwen3-4b/dl23/single-bracket/seed42,size-bias,qwen3-4b,dl23,single-bracket,82,0,,NVIDIA A100-SXM4-40GB,0.718,
+results/runs/size-bias/qwen3-4b/dl23-authors/authors/seed42,size-bias,qwen3-4b,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-4b/dl23-authors/single-bracket/seed42,size-bias,qwen3-4b,dl23-authors,single-bracket,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-8b/dl19-qrels/authors/seed42,size-bias,qwen3-8b,dl19-qrels,authors,43,0,,NVIDIA H100,0.3,58
+results/runs/size-bias/qwen3-8b/dl19-qrels/single-bracket/seed42,size-bias,qwen3-8b,dl19-qrels,single-bracket,43,0,,NVIDIA H100,0.279,54
+results/runs/size-bias/qwen3-8b/dl20-qrels/authors/seed42,size-bias,qwen3-8b,dl20-qrels,authors,54,0,,NVIDIA H100,0.389,75
+results/runs/size-bias/qwen3-8b/dl20-qrels/single-bracket/seed42,size-bias,qwen3-8b,dl20-qrels,single-bracket,54,0,,NVIDIA H100,0.354,68
+results/runs/size-bias/qwen3-8b/dl21/authors/seed42,size-bias,qwen3-8b,dl21,authors,53,0,,NVIDIA H100,0.379,73
+results/runs/size-bias/qwen3-8b/dl21/single-bracket/seed42,size-bias,qwen3-8b,dl21,single-bracket,53,0,,NVIDIA H100,0.344,66
+results/runs/size-bias/qwen3-8b/dl22/authors/seed42,size-bias,qwen3-8b,dl22,authors,76,0,,NVIDIA H100,0.539,103
+results/runs/size-bias/qwen3-8b/dl22/single-bracket/seed42,size-bias,qwen3-8b,dl22,single-bracket,76,0,,NVIDIA H100,0.495,95
+results/runs/size-bias/qwen3-8b/dl22-authors/authors/seed42,size-bias,qwen3-8b,dl22-authors,authors,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-8b/dl22-authors/single-bracket/seed42,size-bias,qwen3-8b,dl22-authors,single-bracket,75,0,dl22,,0.0,
+results/runs/size-bias/qwen3-8b/dl23/authors/seed42,size-bias,qwen3-8b,dl23,authors,82,0,,NVIDIA H100,0.574,110
+results/runs/size-bias/qwen3-8b/dl23/single-bracket/seed42,size-bias,qwen3-8b,dl23,single-bracket,82,0,,NVIDIA H100,0.534,103
+results/runs/size-bias/qwen3-8b/dl23-authors/authors/seed42,size-bias,qwen3-8b,dl23-authors,authors,77,0,dl23,,0.0,
+results/runs/size-bias/qwen3-8b/dl23-authors/single-bracket/seed42,size-bias,qwen3-8b,dl23-authors,single-bracket,77,0,dl23,,0.0,

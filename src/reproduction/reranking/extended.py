@@ -10,7 +10,8 @@ re-implements only the decoding loop and makes each of those choices a parameter
 * ``identifiers``  numeric ``[1]..[20]`` or alphabetical ``[A]..[T]`` labels (Table 4);
 * ``id_scoring``   ``upstream`` reproduces their identifier probability exactly (it needs a
   tokenizer that splits numbers into digits); ``sequence`` is the full product
-  ``P(label tokens, "]")`` and works for any label and any tokenizer;
+  ``P(label tokens, "]")`` and works for any label and any tokenizer. Label tokens are
+  taken as the model writes them after ``[`` (see :func:`label_token_ids`);
 * ``alpha``        fixed, their adaptive rule, normalised or raw entropy times ``beta``
   (the paper writes ``alpha_k = beta * H``; the code uses the normalised, capped form);
 * ``double_bracket`` their scoring feeds ``[`` once into the cache and once more as the
@@ -208,6 +209,26 @@ def upstream_joint_prob(num: int, prob_cache: dict[str, float]) -> float:
     return prob_cache.get(f"{s[0]}|context", 0.0) * prob_cache.get(f"{s[1]}|{s[0]},context", 0.0)
 
 
+def label_token_ids(tokenizer, label: str, r_bracket_id: int) -> list[int]:
+    """Token ids of ``label`` as the model writes it after an opening bracket.
+
+    The decoder feeds ``>``, then ``[``, then the label, then ``]`` as separate pieces, so
+    the label must be scored as the tokens that follow ``[`` in ``"> [label]"``. Encoding the
+    label alone is wrong for tokenizers that add a word-initial space marker: Mistral encodes
+    ``"1"`` as ``["▁", "1"]`` and ``"A"`` as ``["▁A"]``, but ``"> [1]"`` as
+    ``["▁>", "▁[", "1", "]"]``. For Qwen3, Gemma 3 and Llama 3 both forms agree (checked on
+    2026-12-05).
+    """
+    prefix = tokenizer.encode("> [", add_special_tokens=False)
+    full = tokenizer.encode(f"> [{label}]", add_special_tokens=False)
+    if full[: len(prefix)] != prefix or full[-1] != r_bracket_id or len(full) < len(prefix) + 2:
+        raise ValueError(
+            f"cannot isolate the tokens of label {label!r}: '> [{label}]' encodes as {full}, "
+            f"'> [' as {prefix}, ']' as {r_bracket_id}"
+        )
+    return full[len(prefix) : -1]
+
+
 def _r(x: float) -> float:
     return float(f"{x:.6g}")
 
@@ -230,6 +251,7 @@ def extended_class(api) -> type:
             super().__init__(args)
             self.spec = spec
             self.label_tokens: dict[int, list[int]] = {}
+            self._digit_tokens: dict[str, list[int]] = {}
             self.pool: list[int] | None = None
             self._trace: dict[str, Any] = {}
 
@@ -239,13 +261,15 @@ def extended_class(api) -> type:
             n = int(self.args.experiment.passages_per_query)
             labels = identifier_labels(self.spec.identifiers, n)
             self.label_tokens = {
-                i: self.tokenizer.encode(label, add_special_tokens=False)
+                i: label_token_ids(self.tokenizer, label, self.r_bracket_id)
                 for i, label in enumerate(labels, start=1)
             }
+            self._digit_tokens = {}
             if self.spec.id_scoring == "upstream":
                 digit = {
-                    d: self.tokenizer.encode(d, add_special_tokens=False) for d in "0123456789"
+                    d: label_token_ids(self.tokenizer, d, self.r_bracket_id) for d in "0123456789"
                 }
+                self._digit_tokens = digit
                 for i, toks in self.label_tokens.items():
                     if toks != [t for c in str(i) for t in digit[c]] or any(
                         len(digit[c]) != 1 for c in str(i)
@@ -364,9 +388,29 @@ def extended_class(api) -> type:
         # ------------------------------------------------------- identifier probabilities
         def _score(self, past, start: int, candidates: list[int]) -> dict[int, float]:
             if self.spec.id_scoring == "upstream":
+                if self._digit_tokens:
+                    self.check_digit_table()
                 cache = self.calculate_sequence_prob(past, start)  # theirs
                 return {c: upstream_joint_prob(c, cache) for c in candidates}
             return self._sequence_probs(past, start, candidates)
+
+        def check_digit_table(self) -> None:
+            """Their scorer reads ``candidate_tokens_map[d][0]``; it must be the digit itself.
+
+            The runner calls it after applying ``strip_digit_space_token`` (model config) to
+            their table, which happens after ``pre_cache_token_ids``; the first scoring call
+            repeats it for other callers. Without that flag a Mistral-style tokenizer leaves
+            the space marker first and every identifier gets the same probability.
+            """
+            for d, ours in self._digit_tokens.items():
+                theirs = self.candidate_tokens_map[int(d)][0]
+                if [theirs] != ours:
+                    raise ValueError(
+                        f"their identifier table starts digit {d} with token {theirs}, the "
+                        f"prompt writes {ours}; set strip_digit_space_token: true in the "
+                        "model config"
+                    )
+            self._digit_tokens = {}  # checked once per pre_cache_token_ids
 
         def _sequence_probs(self, past, start: int, candidates: list[int]) -> dict[int, float]:
             """P(label tokens, "]" | context), sharing forward passes between common prefixes."""

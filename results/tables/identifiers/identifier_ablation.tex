@@ -1,0 +1,27 @@
+\begin{table}[t]
+\caption{Alphabetical identifiers (paper Table 4), Qwen3-0.6B, adaptive $\alpha$, nDCG@10 $\times$ 100. Letters need a scoring rule the released code lacks; we score the full label $P(\text{label}, \texttt{]})$ and also apply that rule to numbers. $\Delta$ = ours $-$ paper.}
+\label{tab:identifiers}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & DL19 & DL20 & DL21 & DL22 & DL23 & Avg \\
+\midrule
+\multicolumn{7}{l}{\textit{Numbers, authors' scoring (Table 1)}} \\
+\quad Base & 48.80 & 32.73 & 62.51 & 48.15 & 54.57 & 49.35 \\
+\quad CapCal & 55.11 & 42.19 & 65.67 & 55.49 & 57.37 & 55.17 \\
+\midrule
+\multicolumn{7}{l}{\textit{Numbers, full-sequence scoring}} \\
+\quad Base & 44.46 & 33.88 & 64.59 & 53.85 & 55.89 & 50.54 \\
+\quad CapCal & 55.04 & 39.27 & 64.00 & 53.86 & 54.82 & 53.40 \\
+\midrule
+\multicolumn{7}{l}{\textit{Letters [A]--[T], full-sequence scoring}} \\
+\quad Base & 49.22 & 37.96 & 68.52 & 53.04 & 46.34 & 51.02 \\
+\quad CapCal & 51.25 & 39.04 & 67.63 & 53.87 & 50.96 & 52.55 \\
+\quad Base, paper & \textcolor{gray}{49.87} & \textcolor{gray}{33.50} & \textcolor{gray}{54.05} & \textcolor{gray}{45.60} & \textcolor{gray}{40.96} & \textcolor{gray}{44.80} \\
+\quad CapCal, paper & \textcolor{gray}{52.16} & \textcolor{gray}{36.01} & \textcolor{gray}{67.70} & \textcolor{gray}{53.35} & \textcolor{gray}{46.80} & \textcolor{gray}{51.20} \\
+\quad $\Delta$ Base & $-$0.65 & $+$4.46 & $+$14.47 & $+$7.44 & $+$5.38 & $+$6.22 \\
+\quad $\Delta$ CapCal & $-$0.91 & $+$3.03 & $-$0.07 & $+$0.52 & $+$4.16 & $+$1.35 \\
+\bottomrule
+\end{tabular}
+\end{table}

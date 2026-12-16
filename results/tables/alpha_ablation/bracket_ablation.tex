@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Effect of the scoring context, Qwen3-0.6B with the authors' adaptive $\alpha$. The released code feeds ``\texttt{[}'' twice before scoring each identifier. nDCG@10 $\times$ 100, mean over the 302 queries of DL19--DL23; $p_t$: paired $t$-test, $p_W$: Wilcoxon signed-rank test.}
+\label{tab:bracket}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Scoring context & Base & CapCal & $\Delta$ & $p_t$ & $p_W$ \\
+\midrule
+\texttt{[[} (released code) & 49.64 & 55.33 & $+$5.69 & $<$0.001 & $<$0.001 \\
+\texttt{[} (single) & 54.58 & 55.94 & $+$1.36 & 0.137 & 0.012 \\
+\midrule
+$\Delta$ (\texttt{[} $-$ \texttt{[[}) & $+$4.94 & $+$0.61 & & & \\
+$p_t$ & $<$0.001 & 0.537 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
