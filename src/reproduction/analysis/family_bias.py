@@ -7,8 +7,8 @@ experiment does not repeat, ``results/runs/size-bias``: Qwen3-4B with the author
 and the Qwen3 size series used as grey reference points. Each row records the folder it came
 from. A (model, variant) row is used only when all its runs exist; missing rows are listed
 and skipped, never substituted. A ``sequence-single`` run (Gemma: scoring after one "[" since
-after "[[" it puts almost no probability on the identifiers) gets its own row and, in the
-per-family figures, its own panel next to the family's ``[[`` panel.
+after "[[" it puts almost no probability on the identifiers) gets its own row in the tables
+and replaces the family's ``[[`` runs in every figure.
 
 Writes ``tables/table_family_gain.tex``, ``tables/table_family_bias.tex``,
 ``tables/table_family_beir.tex`` (only when stage 3 runs exist), ``figures/family_bias_*.pdf|png``
@@ -49,7 +49,7 @@ FAMILIES = [
     ("mistral-7b-instruct-v0.3", "Mistral-7B"),
 ]
 VARIANTS = ["authors", "sequence", "sequence-single"]
-# Scoring column / legend label per variant; `-single` runs score after one "[", not "[[".
+# Scoring column per variant; `-single` runs score after one "[", not "[[".
 SCORING = {"authors": "digits", "sequence": "sequence", "sequence-single": "sequence, one ["}
 SOURCES = ["family-bias", "size-bias"]  # first folder holding a run wins
 BEIR = ["covid-authors", "climate-fever-authors", "nfcorpus-authors", "arguana-authors", "fiqa"]
@@ -142,6 +142,32 @@ def mean_output_rank(dirs: dict[str, Path], system: str) -> list[float]:
     return [float(x) for x in np.mean(ranks, axis=0)]
 
 
+def relevant_by_position(dirs: dict[str, Path], qrels: dict) -> dict:
+    """Per input position on DL19 and DL20: the nDCG@10 a relevant passage (grade >= 2) there
+    would give if it were the query's only relevant passage, 1 / log2(1 + output rank) within
+    the top 10. Mean, standard error and number of passages per position."""
+    out = {}
+    for system in SYSTEMS:
+        acc = [[] for _ in range(N)]
+        for d in sb.CLEAN_SETS:
+            for row in _lines(dirs[d], "rankings.jsonl"):
+                grades = qrels[d].get(row["query_id"], {})
+                pairs = zip(row[f"{system}_identifiers"], row[f"{system}_doc_ids"], strict=True)
+                for rank, (ident, doc) in enumerate(pairs, start=1):
+                    if grades.get(doc, 0) >= 2:
+                        acc[ident - 1].append(1 / np.log2(rank + 1) if rank <= 10 else 0.0)
+        out[system] = {
+            "mean": [float(np.mean(a)) if a else float("nan") for a in acc],
+            "se": [
+                float(np.std(a, ddof=1) / np.sqrt(len(a))) if len(a) > 1 else float("nan")
+                for a in acc
+            ],  # fmt: skip
+            "n": [len(a) for a in acc],
+            "all": float(np.mean([x for a in acc for x in a])),
+        }
+    return out
+
+
 def trace_stats(dirs: dict[str, Path]) -> dict:
     """Prior of [1] and alpha cap over all DL sets; first-step profiles on DL19 and DL20."""
     prior_first, real_mass, capped, steps = [], [], 0, 0
@@ -180,6 +206,7 @@ def trace_stats(dirs: dict[str, Path]) -> dict:
 def collect(sources=SOURCES) -> dict:
     rows, missing = [], []
     dl_sets = sorted(set(r.EVAL_SETS) | set(r.TRACE_SETS), key=(r.EVAL_SETS + r.TRACE_SETS).index)
+    qrels = {d: r.load_qrels(r.QRELS[d]) for d in sb.CLEAN_SETS}
     for model, name in FAMILIES:
         for variant in VARIANTS:
             try:
@@ -196,6 +223,7 @@ def collect(sources=SOURCES) -> dict:
                     "ndcg": effectiveness(dirs, r.EVAL_SETS),
                     "bias": {s: ranking_bias(dirs, s) for s in SYSTEMS},
                     "rank": {s: mean_output_rank(dirs, s) for s in SYSTEMS},
+                    "relevant": relevant_by_position(dirs, qrels),
                     **trace_stats(dirs),
                 }
             )
@@ -231,7 +259,9 @@ def qwen_sizes() -> list[dict]:
             continue
         e = effectiveness(dirs, r.EVAL_SETS)
         out.append({"model": model, "size": size, "gain": e["gain"], "ci": e["ci"],
-                    "tv_base": ranking_bias(dirs, "base")["tv"]})  # fmt: skip
+                    "base": e["base"], "capcal": e["capcal"],
+                    "tv_base": ranking_bias(dirs, "base")["tv"],
+                    "tv_capcal": ranking_bias(dirs, "capcal")["tv"]})  # fmt: skip
     return out
 
 
@@ -252,9 +282,8 @@ def beir(sources=SOURCES) -> list[dict]:
 
 
 # -------------------------------------------------------------------------------- tables
-def _scoring(variant: str, tex: bool = True) -> str:
-    label = SCORING[variant]
-    return label.replace("[", r"\texttt{[}") if tex else label
+def _scoring(variant: str) -> str:
+    return SCORING[variant].replace("[", r"\texttt{[}")
 
 
 def _single_note(data: dict) -> str:
@@ -363,15 +392,24 @@ def table_beir(data: dict) -> str:
 
 # ------------------------------------------------------------------------------- figures
 def _panels(data: dict, variant: str):
-    """(title, row) per family; a family with a ``<variant>-single`` run gets a second panel."""
+    """(title, row) per family; a ``<variant>-single`` run replaces the family's ``[[`` run.
+    The figure does not mark the replacement, so the caption has to."""
     by = {(row["model"], row["variant"]): row for row in data["rows"]}
-    panels = []
-    for model, name in FAMILIES:
-        panels.append((name, by.get((model, variant))))
-        single = by.get((model, f"{variant}-single"))
-        if single is not None:
-            panels.append((f"{name}, one [", single))
-    return panels
+    return [
+        (name, by.get((model, f"{variant}-single")) or by.get((model, variant)))
+        for model, name in FAMILIES
+    ]
+
+
+def _figure_rows(data: dict) -> list[dict]:
+    """Rows for the scatter figures: a family with a single-bracket run shows only that run,
+    since its ``[[`` runs score near-zero probabilities (Gemma)."""
+    replaced = {row["model"] for row in data["rows"] if row["variant"].endswith("-single")}
+    return [
+        row
+        for row in data["rows"]
+        if row["model"] not in replaced or row["variant"].endswith("-single")
+    ]
 
 
 def _legend(axes, panels):
@@ -419,6 +457,44 @@ def figure_by_model(data: dict, out: Path, variant: str) -> None:
     pp._save(fig, out, f"family_bias_by_model_{variant}")
 
 
+def figure_relevant_position(data: dict, out: Path, variant: str) -> None:
+    """One panel per family: nDCG@10 of a relevant passage by its input position (DL19, DL20).
+
+    As DebiasFirst's Fig. 4, but read off the runs instead of moving one relevant passage:
+    on DL19 and DL20 the candidates are sorted by document id, so relevant passages sit at
+    random positions. Bands: one standard error (10 to 21 passages per position)."""
+    import matplotlib.pyplot as plt
+
+    x = np.arange(1, N + 1)
+    panels = _panels(data, variant)
+    fig, axes = plt.subplots(
+        1, len(panels), figsize=(pp.PAGE_W, 1.75), sharey=True, gridspec_kw={"wspace": 0.1}
+    )
+    for ax, (name, row) in zip(axes, panels, strict=True):
+        ax.set_title(name, loc="center", pad=4, fontsize=8)
+        ax.set_xticks([1, 5, 10, 15, 20])
+        ax.set_xlim(0.2, 20.8)
+        ax.set_xlabel("input position")
+        if row is None:
+            ax.text(10.5, 0.5, "not run", transform=ax.get_xaxis_transform(), ha="center",
+                    color=pp.MUTED)  # fmt: skip
+            continue
+        for system, colour, marker, label in (
+            ("base", pp.GREY, "o", "no calibration"),
+            ("capcal", pp.BLUE, "s", "CapCal"),
+        ):
+            rel = row["relevant"][system]
+            mean, se = 100 * np.array(rel["mean"]), 100 * np.array(rel["se"])
+            ax.fill_between(x, mean - se, mean + se, color=colour, alpha=0.15, lw=0)
+            ax.plot(x, mean, color=colour, marker=marker, ms=2.6, mec="white", mew=0.3, lw=1.1,
+                    label=label)  # fmt: skip
+            ax.axhline(100 * rel["all"], color=colour, lw=0.6, ls=(0, (3, 2)))
+    axes[0].set_ylim(0, 100)
+    axes[0].set_ylabel("nDCG@10 (%)")
+    fig.legend(*_legend(axes, panels), loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
+    pp._save(fig, out, f"family_bias_relevant_position_{variant}")
+
+
 def figure_prior(data: dict, out: Path, variant: str) -> None:
     """One panel per family: first-step P(input position) with real passages vs placeholder."""
     import matplotlib.pyplot as plt
@@ -450,15 +526,73 @@ def figure_prior(data: dict, out: Path, variant: str) -> None:
     pp._save(fig, out, f"family_bias_prior_{variant}")
 
 
+def _marker(row: dict) -> dict:
+    """Plot style of a row: colour per family, hollow for digits, diamond for one bracket."""
+    colours = [pp.BLUE, pp.AQUA, pp.VIOLET, pp.INK]
+    colour = colours[[model for model, _ in FAMILIES].index(row["model"])]
+    return {
+        "color": colour,
+        "marker": "D" if row["variant"].endswith("-single") else "s",
+        "mfc": "white" if row["variant"] == "authors" else colour,
+        "label": f"{row['name']}, {SCORING[row['variant'].removesuffix('-single')]}",
+    }
+
+
+def _random_line(ax, data: dict, top: bool = True) -> None:
+    ax.axvline(data["tv_null"], color=pp.INK2, lw=0.7, ls=(0, (3, 2)))
+    ax.text(data["tv_null"], 1.0 if top else 0.0, " random", transform=ax.get_xaxis_transform(),
+            ha="left", va="top" if top else "bottom", fontsize=5.5, color=pp.INK2)  # fmt: skip
+
+
+def figure_ndcg_vs_bias(data: dict, out: Path) -> None:
+    """nDCG@10 against position bias; per row an arrow from the base model to CapCal."""
+    import matplotlib.pyplot as plt
+
+    def arrow(x0, y0, x1, y1, colour, lw):
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0),
+                    arrowprops={"arrowstyle": "-|>", "color": colour, "lw": lw,
+                                "mutation_scale": 6, "shrinkA": 2, "shrinkB": 0})  # fmt: skip
+
+    fig, ax = plt.subplots(figsize=(pp.COL_W, 2.3))
+    _random_line(ax, data, top=False)
+    heads = []  # arrow ends do not enter the axis limits by themselves
+    rightmost = max((q["tv_base"] for q in data["qwen_sizes"]), default=0)
+    for q in data["qwen_sizes"]:
+        if q["size"] == 4:
+            continue  # the same run as the "Qwen3-4B, digits" row
+        x0, y0 = q["tv_base"], 100 * q["base"]
+        heads.append((q["tv_capcal"], 100 * q["capcal"]))
+        arrow(x0, y0, *heads[-1], pp.MUTED, 0.7)
+        ax.plot(x0, y0, marker="o", ms=3, color=pp.MUTED, ls="none")
+        left = x0 == rightmost  # beside the point, away from its arrow; inside the axes
+        ax.annotate(f"Qwen3-{q['size']:g}B", (x0, y0), xytext=(-4 if left else 4, 0),
+                    textcoords="offset points", ha="right" if left else "left", va="center",
+                    fontsize=5.5, color=pp.MUTED)  # fmt: skip
+    for row in _figure_rows(data):
+        style = _marker(row)
+        e, b = row["ndcg"], row["bias"]
+        x0, y0 = b["base"]["tv"], 100 * e["base"]
+        heads.append((b["capcal"]["tv"], 100 * e["capcal"]))
+        arrow(x0, y0, *heads[-1], style["color"], 0.9)
+        ax.plot(x0, y0, ms=3.6, ls="none", **style)
+    ax.update_datalim(heads)
+    ax.margins(y=0.1)  # room for the size labels under the lowest point
+    ax.autoscale_view()
+    ax.xaxis.set_major_locator(plt.MaxNLocator(5))
+    ax.set_xlabel("position bias, TV (DL19–20)")
+    ax.set_ylabel("nDCG@10 ×100 (DL19–23)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), fontsize=5.5, handlelength=1.2,
+              ncol=2, frameon=False)  # fmt: skip
+    pp._save(fig, out, "family_bias_ndcg_vs_bias")
+
+
 def figure_gain_vs_bias(data: dict, out: Path) -> None:
     """CapCal gain against the base model's position bias, per family and Qwen3 size."""
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(pp.COL_W, 2.1))
     ax.axhline(0, color=pp.INK2, lw=0.7)
-    ax.axvline(data["tv_null"], color=pp.INK2, lw=0.7, ls=(0, (3, 2)))
-    ax.text(data["tv_null"], 1.0, " random", transform=ax.get_xaxis_transform(), ha="left",
-            va="top", fontsize=5.5, color=pp.INK2)  # fmt: skip
+    _random_line(ax, data)
     for q in data["qwen_sizes"]:
         if q["size"] == 4:
             continue  # the same run as the "Qwen3-4B, digits" row
@@ -468,18 +602,11 @@ def figure_gain_vs_bias(data: dict, out: Path) -> None:
         ax.annotate(f"Qwen3-{q['size']:g}B", (q["tv_base"], 100 * q["gain"]), xytext=(-4, 0),
                     textcoords="offset points", ha="right", va="center", fontsize=5.5,
                     color=pp.MUTED)  # fmt: skip
-    colours = dict(
-        zip([m for m, _ in FAMILIES], [pp.BLUE, pp.AQUA, pp.VIOLET, pp.INK], strict=True)
-    )
-    for row in data["rows"]:
+    for row in _figure_rows(data):
         e, tv = row["ndcg"], row["bias"]["base"]["tv"]
-        hollow = row["variant"] == "authors"
         ax.errorbar(tv, 100 * e["gain"],
                     yerr=[[100 * (e["gain"] - e["ci"][0])], [100 * (e["ci"][1] - e["gain"])]],
-                    color=colours[row["model"]],
-                    marker="D" if row["variant"].endswith("-single") else "s", ms=3.6,
-                    mfc="white" if hollow else colours[row["model"]], elinewidth=0.7, capsize=1.5,
-                    label=f"{row['name']}, {_scoring(row['variant'], tex=False)}")  # fmt: skip
+                    ms=3.6, elinewidth=0.7, capsize=1.5, **_marker(row))  # fmt: skip
     ax.xaxis.set_major_locator(plt.MaxNLocator(5))
     ax.set_xlabel("base position bias, TV (DL19–20)")
     ax.set_ylabel("CapCal gain, nDCG@10 ×100")
@@ -515,7 +642,9 @@ def main(argv: list[str] | None = None) -> int:
     pp._style()
     figure_by_model(data, out / "figures", args.variant)
     figure_prior(data, out / "figures", args.variant)
+    figure_relevant_position(data, out / "figures", args.variant)
     figure_gain_vs_bias(data, out / "figures")
+    figure_ndcg_vs_bias(data, out / "figures")
     return 0
 
 

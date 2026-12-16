@@ -38,7 +38,9 @@ def _write_run(root, exp, model, dataset, variant, *, seed, n_queries=6, first_b
         )  # fmt: skip
         rankings.append(
             {"query_id": qid, "base_identifiers": base.tolist(),
-             "capcal_identifiers": capcal.tolist()}
+             "capcal_identifiers": capcal.tolist(),
+             "base_doc_ids": [f"{qid}-p{i}" for i in base],
+             "capcal_doc_ids": [f"{qid}-p{i}" for i in capcal]}
         )  # fmt: skip
         real, same = rng.random(N) + 0.01, rng.random(N) + 0.01
         steps = [
@@ -66,7 +68,15 @@ def _write_row(root, exp, model, variant, seed, **kw):
 
 @pytest.fixture
 def results(tmp_path, monkeypatch):
+    """Results root, and qrels where the passages at input positions 1 (grade 3) and 7
+    (grade 1, not counted as relevant) of every DL19/DL20 query are judged."""
     monkeypatch.setenv("CAPCAL_RESULTS_ROOT", str(tmp_path))
+    monkeypatch.setenv("CAPCAL_DATA_ROOT", str(tmp_path / "data"))
+    (tmp_path / "data" / "qrels").mkdir(parents=True)
+    for dataset, name in (("dl19-qrels", "dl19"), ("dl20-qrels", "dl20")):
+        judged = ((1, 3), (7, 1))
+        lines = [f"{dataset}-{q} 0 {dataset}-{q}-p{p} {g}\n" for q in range(6) for p, g in judged]
+        (tmp_path / "data" / "qrels" / f"{name}.txt").write_text("".join(lines))
     return tmp_path
 
 
@@ -129,17 +139,41 @@ def test_collect_skips_incomplete_rows_and_prefers_family_runs(results):
     assert data["beir"] == []
 
 
-def test_single_bracket_run_gets_its_own_row_and_panel(results):
+def test_relevant_by_position_is_single_passage_ndcg(results):
+    # position 1 is always moved to the top of the base ranking: nDCG@10 = 1 / log2(2) = 1
+    _write_row(results, "family-bias", "llama-3.2-3b-instruct", "sequence", seed=13,
+               first_bias=1.0)  # fmt: skip
+    data = fb.collect()
+    rel = data["rows"][0]["relevant"]
+    assert rel["base"]["n"] == [12] + [0] * (N - 1)  # 2 sets x 6 queries, grade 1 not counted
+    assert rel["base"]["mean"][0] == pytest.approx(1.0)
+    assert rel["base"]["all"] == pytest.approx(1.0)
+    capcal = rel["capcal"]["mean"][0]  # random rank: 1 / log2(1 + rank) within the top 10
+    assert 0.0 <= capcal < 1.0
+
+
+def test_single_bracket_run_replaces_the_family_in_figures_not_tables(results):
+    _write_row(results, "family-bias", "gemma-3-4b-it", "authors", seed=10)
     _write_row(results, "family-bias", "gemma-3-4b-it", "sequence", seed=11)
     _write_row(results, "family-bias", "gemma-3-4b-it", "sequence-single", seed=12)
+    _write_row(results, "family-bias", "mistral-7b-instruct-v0.3", "authors", seed=13)
     data = fb.collect()
-    assert [row["variant"] for row in data["rows"]] == ["sequence", "sequence-single"]
-    assert [name for name, _ in fb._panels(data, "sequence")] == [
-        "Qwen3-4B", "Llama-3.2-3B", "Gemma-3-4B", "Gemma-3-4B, one [", "Mistral-7B",
+    variants = ["authors", "sequence", "sequence-single"]
+    assert [row["variant"] for row in data["rows"]] == [*variants, "authors"]
+    panels = fb._panels(data, "sequence")
+    assert [name for name, _ in panels] == [
+        "Qwen3-4B", "Llama-3.2-3B", "Gemma-3-4B", "Mistral-7B",
     ]  # fmt: skip
-    assert [name for name, _ in fb._panels(data, "authors")][2] == "Gemma-3-4B"
-    gain = fb.table_gain(data)
-    assert r"sequence, one \texttt{[}" in gain and r"single \texttt{[}" in gain
+    assert panels[2][1]["variant"] == "sequence-single"
+    # scatter figures: Gemma only with one bracket; other families keep every variant
+    assert [(row["model"][:5], row["variant"]) for row in fb._figure_rows(data)] == [
+        ("gemma", "sequence-single"), ("mistr", "authors"),
+    ]  # fmt: skip
+    assert fb._marker(panels[2][1])["label"] == "Gemma-3-4B, sequence"
+    gain = fb.table_gain(data)  # the tables keep all three Gemma rows
+    for cells in ("Gemma-3-4B & digits &", " & sequence & ", r" & sequence, one \texttt{[} & "):
+        assert cells in gain
+    assert r"single \texttt{[}" in gain
 
 
 def test_collect_fails_clearly_without_runs(results):
@@ -158,7 +192,8 @@ def test_main_writes_tables_figures_and_json(results, tmp_path):
         assert "Gemma-3-4B" in tex and "Llama-3.2-3B" in tex
     assert not (out / "tables" / "table_family_beir.tex").exists()
     for name in ("family_bias_by_model_sequence", "family_bias_prior_sequence",
-                 "family_bias_gain_vs_bias"):  # fmt: skip
+                 "family_bias_gain_vs_bias", "family_bias_ndcg_vs_bias",
+                 "family_bias_relevant_position_sequence"):  # fmt: skip
         assert (out / "figures" / f"{name}.pdf").exists()
     data = json.loads((out / "family_bias.json").read_text())
     assert len(data["rows"]) == 2
