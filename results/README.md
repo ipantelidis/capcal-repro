@@ -15,6 +15,29 @@ Result values and figure contents were preserved during the rename.
 | Shuffled-list position bias | [shuffled_position_bias](tables/shuffled_position_bias/) | [shuffled_position_bias](figures/shuffled_position_bias/) |
 | Model size | [model_size](tables/model_size/) | [model_size](figures/model_size/) |
 | Candidate-order robustness | [order_robustness](tables/order_robustness/) | [order_robustness](figures/order_robustness/) |
+| Placeholder content and length | [placeholders](tables/placeholders/) | — |
+| Identifier scoring | [identifiers](tables/identifiers/) | — |
+| Calibration strength and brackets | [alpha_ablation](tables/alpha_ablation/) | [alpha_ablation](figures/alpha_ablation/) |
+| Original-order first-rank diagnostic | [first_rank](tables/first_rank/) | [first_rank](figures/first_rank/) |
+| Model-family bias | [family_bias](tables/family_bias/) | [family_bias](figures/family_bias/) |
+| Trained rerankers | [trained_rerankers](tables/trained_rerankers/) | — |
+| ArguAna accuracy by input position | [arguana_position_accuracy](tables/arguana_position_accuracy/) | [arguana_position_accuracy](figures/arguana_position_accuracy/) |
+| Presentation chart snapshots | [source list](figures/presentation/sources.json) | [presentation](figures/presentation/) |
+
+The [order-study coverage](tables/order_robustness/run_coverage.csv) records the
+completion and successful-query counts for each model, dataset and candidate order.
+The [snapshot metadata](tables/order_robustness/snapshot.json) records the export
+time, source commit and job queue. The summary matches completed queries across
+the usable models for each dataset. A dataset with an unfinished order remains
+marked as unavailable for that model until all required orders are saved.
+
+The presentation charts retain the 12 December snapshot recorded in their source
+list. Regenerate them with
+`python scripts/plots/plot_capcal_figures.py --snapshot`.
+The experiment directories above contain the current available exports.
+
+Controlled-position and shuffle-prior exports are also available on
+[`rq6-debiasfirst`](https://github.com/ipantelidis/capcal-repro/tree/3426c533bef5e9415dd030c121b3c49409c4a89b/results/tables).
 
 The general aggregate directory includes both pool and full-qrels exports; read the scorer
 in each filename. The five-seed summary uses full-qrels scoring on authors' pools, so its
@@ -47,8 +70,7 @@ also use descriptive asset names such as `placeholder_ablation` and `identifier_
 their Python module and config names have not changed.
 
 This rename applies to `main`. Exports on `rq6-debiasfirst` and `bias-per-family` keep
-their existing paths until those branches are integrated. Local ArguAna diagnostic files
-are not published by this change. For Overleaf, update any manually copied filenames or
+their existing paths until those branches are integrated. For Overleaf, update any manually copied filenames or
 `\includegraphics` paths when replacing those assets.
 
 ## Generating exports

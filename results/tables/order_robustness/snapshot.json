@@ -1,0 +1,14 @@
+{
+  "snapshot_utc": "2026-12-17T12:18:02.628682+00:00",
+  "source_commit": "3dc1021f624c6390a708e29723c66693ca405418",
+  "bootstrap_resamples": 10000,
+  "run_root": "/gpfs/home6/scur0917/capcal-repro/results/runs/table1-order/sample250-seed42",
+  "coverage": {
+    "complete": 135,
+    "partial": 4,
+    "unfinished": 1
+  },
+  "queue": [
+    "30633923_39|capcal-order-250-qwen3-8b|RUNNING"
+  ]
+}

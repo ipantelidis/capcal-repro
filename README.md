@@ -33,12 +33,12 @@ GitHub exports may exist in a colleague's local or cluster storage.
 |---|---|
 | Main reproduction and added Qwen3 sizes | Exports in [pool-restricted exports](results/tables/main_reproduction/pool_restricted/) and [significance exports](results/tables/main_reproduction/significance/). Standard-protocol coverage still needs reconciliation. |
 | Five-seed Table 1 study | [Summary CSV](results/tables/query_sampling_seeds/summary.csv) covers Qwen3-0.6B and Qwen2.5-7B-Instruct. This is separate from candidate-order shuffling. |
-| Placeholders, identifiers and alpha/bracket ablations | Code is on `main`; the draft reports results. The corresponding aggregate exports still need linking. |
+| Placeholders, identifiers and alpha/bracket ablations | Exports in [placeholders](results/tables/placeholders/), [identifiers](results/tables/identifiers/) and [alpha ablations](results/tables/alpha_ablation/). |
 | PSC and shuffled-list position bias | Exports in [PSC](results/tables/psc/) and [shuffled-position bias](results/tables/shuffled_position_bias/qwen3-0.6b/). Some bias rows have different dataset coverage. |
 | Zephyr and RankZephyr | Exports in [Zephyr rerankers](results/tables/zephyr_rerankers/); the original rerank-trained Qwen3-0.6B checkpoint is unavailable. |
 | FIRST, DebiasFirst, controlled positions and prior experiments | Code and result exports are on [`rq6-debiasfirst`](https://github.com/ipantelidis/capcal-repro/tree/rq6-debiasfirst), outside this `main` snapshot. |
-| Other model families | Code is on [`bias-per-family`](https://github.com/ipantelidis/capcal-repro/tree/bias-per-family); the draft's family-result exports need collecting. |
-| Candidate-order robustness | [Summary CSV](results/tables/order_robustness/summary.csv) and [figures](results/figures/order_robustness/) are available. Qwen3-8B BEIR coverage is insufficient in this export. |
+| Other model families | Code and [family exports](results/tables/family_bias/) are on `main`. |
+| Candidate-order robustness | [Summary CSV](results/tables/order_robustness/summary.csv), [figures](results/figures/order_robustness/) and [run coverage](results/tables/order_robustness/run_coverage.csv) record the completed comparisons. |
 | Paper | Draft available; evidence reconciliation, figures and wording remain. See the [paper checklist](EXPERIMENTS.md#paper-checklist). |
 
 ### Where each branch fits
@@ -263,9 +263,10 @@ query sampling where the cap applies. This study varies candidate order.
 
 Qwen3-0.6B has five shuffle seeds. Qwen2.5-7B-Instruct and Qwen3-8B have three.
 The shared comparison uses seeds 1–3 and pairs queries across the original and
-shuffled runs. The Qwen3-8B comparison covers the five TREC DL datasets
-because GPU memory failures left insufficient paired queries on the five BEIR
-datasets. The CSV includes both scorers, a separate five-shuffle analysis for
+shuffled runs. Qwen3-8B reruns now provide complete comparisons on the five
+TREC DL datasets and four BEIR datasets. FiQA awaits its last shuffle.
+The [coverage CSV](results/tables/order_robustness/run_coverage.csv) records the
+saved runs at the export time. The CSV includes both scorers, a separate five-shuffle analysis for
 Qwen3-0.6B, and coverage and status columns. The PNGs show the shared
 three-shuffle comparison with full-qrels nDCG@10. Bootstrap intervals resample
 queries with the observed shuffles held fixed.
@@ -411,9 +412,9 @@ Table 1 study changes query sampling where the cap applies.
   and [`plot_order_robustness.py`](plot_order_robustness.py).
 - Results: [summary CSV](results/tables/order_robustness/summary.csv) and
   [one figure per model](results/figures/order_robustness/).
-- The export matches complete queries across conditions and usable models. Qwen3-8B has
-  usable comparisons on the five DL datasets but insufficient BEIR coverage in the
-  checked export. Failure/attrition rows do not represent zero gain.
+- The export matches complete queries across conditions and usable models. See
+  [snapshot metadata](results/tables/order_robustness/snapshot.json) for the export
+  time and unfinished jobs, and the coverage CSV for per-run successful-query counts.
 - A shuffled-list analysis is not the controlled experiment that moves the same relevant
   passage through every position. That experiment is on `rq6-debiasfirst`.
 

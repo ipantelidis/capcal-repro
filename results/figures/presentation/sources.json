@@ -1,0 +1,7 @@
+{
+  "psc/qwen3-0.6b_pool_nDCG10.md": "embedded snapshot, 2026-12-12, main",
+  "shuffled_position_bias/qwen3-0.6b/base_summary.md": "embedded snapshot, 2026-12-12, main",
+  "shuffled_position_bias/qwen3-0.6b/capcal_summary.md": "embedded snapshot, 2026-12-12, main",
+  "order_robustness/summary.csv": "embedded snapshot, 2026-12-12, main",
+  "rq6-position/summary.csv": "embedded snapshot, 2026-12-12, rq6-debiasfirst"
+}
