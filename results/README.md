@@ -30,6 +30,8 @@ The [snapshot metadata](tables/order_robustness/snapshot.json) records the expor
 time, source commit and job queue. The summary matches completed queries across
 the usable models for each dataset. A dataset with an unfinished order remains
 marked as unavailable for that model until all required orders are saved.
+The completed comparison is also available as [Markdown](tables/order_robustness/comparison.md)
+and [LaTeX](tables/order_robustness/comparison.tex).
 
 The presentation charts retain the 12 December snapshot recorded in their source
 list. Regenerate them with

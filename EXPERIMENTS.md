@@ -2,14 +2,14 @@
 
 Updated: 9 December 2026. Team: Arthur van Campenhout, Mauro Dieters and Ippokratis Pantelidis.
 
-Results update, 17 December 2026. The ablation, placeholder, identifier, family,
+Results update, 18 December 2026. The ablation, placeholder, identifier, family,
 first-rank and model-size exports are now available on `main` through the
 [result index](results/README.md). The refreshed
 [order-study summary](results/tables/order_robustness/summary.csv),
 [coverage](results/tables/order_robustness/run_coverage.csv) and
 [snapshot metadata](results/tables/order_robustness/snapshot.json) record the
-completed reruns. Qwen3-8B now has 39 of 40 saved conditions, with the final FiQA
-shuffle still running at the check. The inventory below retains the earlier
+completed reruns. Qwen3-8B now has all 40 saved conditions, each with every query
+completed successfully. The inventory below retains the earlier
 9 December evidence assessment.
 
 This overview connects our experiments to their code, branches, results and remaining paper tasks. The main work now is to reconcile protocols and result exports, then finish the figures and claims. Code being present does not establish that a run finished; an absent GitHub export does not establish that an experiment was never run.

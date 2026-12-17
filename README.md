@@ -263,13 +263,17 @@ query sampling where the cap applies. This study varies candidate order.
 
 Qwen3-0.6B has five shuffle seeds. Qwen2.5-7B-Instruct and Qwen3-8B have three.
 The shared comparison uses seeds 1–3 and pairs queries across the original and
-shuffled runs. Qwen3-8B reruns now provide complete comparisons on the five
-TREC DL datasets and four BEIR datasets. FiQA awaits its last shuffle.
+shuffled runs. Qwen3-8B reruns now provide complete comparisons on all ten
+datasets, including all 40 saved original-order and shuffle conditions.
 The [coverage CSV](results/tables/order_robustness/run_coverage.csv) records the
 saved runs at the export time. The CSV includes both scorers, a separate five-shuffle analysis for
 Qwen3-0.6B, and coverage and status columns. The PNGs show the shared
 three-shuffle comparison with full-qrels nDCG@10. Bootstrap intervals resample
 queries with the observed shuffles held fixed.
+
+Readable tables are available as [Markdown](results/tables/order_robustness/comparison.md)
+and [LaTeX](results/tables/order_robustness/comparison.tex), with all three models
+on the same matched query sets.
 
 Run these commands from the repository root on Snellius after setting up the
 environment. The exporter reads existing runs and the plotter requires
