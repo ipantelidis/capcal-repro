@@ -1,0 +1,57 @@
+{
+  "verified_on": "2026-12-20",
+  "base_main_commit": "5f270fe80a77ab7226eec51e7ca8d14406596675",
+  "completed_order_export_commit": "074e9adc86c5d7613abb7e3814ade8f020cca530",
+  "raw_order_execution_checkout": "163a182cddcac2fb14bcc3ea169817be47ebba31",
+  "standard_sources": [
+    {
+      "commit": "5f270fe80a77ab7226eec51e7ca8d14406596675",
+      "path": "results/tables/table1/all_runs.csv",
+      "datasets": [
+        "dl19",
+        "dl20",
+        "covid",
+        "climate-fever",
+        "nfcorpus",
+        "arguana"
+      ],
+      "models": [
+        "qwen3-1.7b",
+        "qwen3-4b"
+      ]
+    },
+    {
+      "commit": "5f270fe80a77ab7226eec51e7ca8d14406596675",
+      "path": "results/tables/main_reproduction/pool_restricted/all_runs.csv",
+      "scorer": "standard",
+      "datasets": [
+        "dl21",
+        "dl22",
+        "dl23",
+        "fiqa"
+      ],
+      "models": [
+        "qwen3-1.7b",
+        "qwen3-4b"
+      ]
+    }
+  ],
+  "original_aggregate_records": 192,
+  "legacy_partial_records_merged": 48,
+  "additional_standard_records_recovered": 16,
+  "consolidated_records": 256,
+  "raw_run_archive_sha256": "176a9bc0bb43befa2c6e52574670f4fca6697895d1537234331281e3dc6861a6",
+  "order_source_file_hashes_checked": 840,
+  "order_three_shuffle_rows_recomputed": 60,
+  "order_coverage": {
+    "complete": 136,
+    "partial": 4,
+    "unfinished": 0
+  },
+  "evidence_limits": {
+    "standard_added_sizes": "Aggregate means and dataset-level tests verified; raw added-size records unavailable in inspected sources.",
+    "bias": "TV and first-position rates recomputed from count matrices; Kendall reaggregated from stored summaries; query/shuffle pairing not independently verified.",
+    "alpha": "Source provenance verified; original diagnostic traces unavailable."
+  },
+  "generator": "python scripts/export_verified_results.py"
+}

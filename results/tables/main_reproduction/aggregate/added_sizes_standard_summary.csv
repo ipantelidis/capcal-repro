@@ -1,0 +1,3 @@
+model,datasets,base,capcal,delta,p_dataset_paired_t,evidence_level,query_level_inference
+qwen3-1.7b,10,0.34054288913840514,0.3568956945369645,0.016352805398559336,0.03206495117387554,aggregate_export,incomplete; see results/VERIFICATION.md
+qwen3-4b,10,0.4135893116320686,0.4097306065935947,-0.003858705038473881,0.594653167085835,aggregate_export,incomplete; see results/VERIFICATION.md

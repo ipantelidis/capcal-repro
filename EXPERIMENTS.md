@@ -1,5 +1,7 @@
 # CapCal experiments and paper checklist
 
+> **Current results status (20 December 2026):** [verification and missing evidence](results/VERIFICATION.md) supersedes the older coverage/planning statements below. Completed order results are on main, added-size standard means are complete, and pooled/macro bias comparisons are available. Missing raw records and diagnostic substitutions remain explicitly listed.
+
 Updated: 9 December 2026. Team: Arthur van Campenhout, Mauro Dieters and Ippokratis Pantelidis.
 
 This overview connects our experiments to their code, branches, results and remaining paper tasks. The main work now is to reconcile protocols and result exports, then finish the figures and claims. Code being present does not establish that a run finished; an absent GitHub export does not establish that an experiment was never run.

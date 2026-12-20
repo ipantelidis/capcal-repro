@@ -18,6 +18,8 @@ Course project for *Information Retrieval 2* (MSc AI, University of Amsterdam, 2
 
 ## Start here
 
+- [Verified results and remaining evidence gaps](results/VERIFICATION.md): current 20 December consolidation, corrected cohorts, and complete added-size standard aggregates.
+
 - [Experiment overview and paper checklist](EXPERIMENTS.md): 17 experiment groups, code and result links, evidence gaps, and 16 prioritised paper tasks.
 - [Quick start on Snellius](#quick-start-snellius): environment and data setup.
 - [Protocols and result status](#protocols-and-result-status): which inputs and scorer each result uses.
@@ -25,20 +27,20 @@ Course project for *Information Retrieval 2* (MSc AI, University of Amsterdam, 2
 
 ## Project status
 
-Evidence snapshot: **9 December 2026**. A result export being available means it can be
+Results verification updated **20 December 2026**; the detailed planning history below began on 9 December. See [verified results](results/VERIFICATION.md) for the authoritative current status. A result export being available means it can be
 inspected; it does not mean every raw run has been independently reproduced. Missing
 GitHub exports may exist in a colleague's local or cluster storage.
 
 | Work | Status and result location |
 |---|---|
-| Main reproduction and added Qwen3 sizes | Exports in [pool-restricted exports](results/tables/main_reproduction/pool_restricted/) and [significance exports](results/tables/main_reproduction/significance/). Standard-protocol coverage still needs reconciliation. |
+| Main reproduction and added Qwen3 sizes | Exports in [pool-restricted exports](results/tables/main_reproduction/pool_restricted/) and [significance exports](results/tables/main_reproduction/significance/). Complete added-size standard aggregates are now in [the canonical directory](results/tables/main_reproduction/aggregate/); some per-query evidence is still unavailable. |
 | Five-seed Table 1 study | [Summary CSV](results/tables/query_sampling_seeds/summary.csv) covers Qwen3-0.6B and Qwen2.5-7B-Instruct. This is separate from candidate-order shuffling. |
-| Placeholders, identifiers and alpha/bracket ablations | Code is on `main`; the draft reports results. The corresponding aggregate exports still need linking. |
-| PSC and shuffled-list position bias | Exports in [PSC](results/tables/psc/) and [shuffled-position bias](results/tables/shuffled_position_bias/qwen3-0.6b/). Some bias rows have different dataset coverage. |
+| Placeholders, identifiers and alpha/bracket ablations | Code is on `main`; the draft reports results. Aggregate exports are linked from [results](results/README.md); alpha/bracket statistical substitutions remain documented in [verification](results/VERIFICATION.md). |
+| PSC and shuffled-list position bias | Exports in [PSC](results/tables/psc/) and [shuffled-position bias](results/tables/shuffled_position_bias/qwen3-0.6b/). The new [comparison CSV](results/tables/shuffled_position_bias/qwen3-0.6b/comparison.csv) separates pooled and macro aggregation; raw shuffles remain unavailable. |
 | Zephyr and RankZephyr | Exports in [Zephyr rerankers](results/tables/zephyr_rerankers/); the original rerank-trained Qwen3-0.6B checkpoint is unavailable. |
 | FIRST, DebiasFirst, controlled positions and prior experiments | Code and result exports are on [`rq6-debiasfirst`](https://github.com/ipantelidis/capcal-repro/tree/rq6-debiasfirst), outside this `main` snapshot. |
-| Other model families | Code is on [`bias-per-family`](https://github.com/ipantelidis/capcal-repro/tree/bias-per-family); the draft's family-result exports need collecting. |
-| Candidate-order robustness | [Summary CSV](results/tables/order_robustness/summary.csv) and [figures](results/figures/order_robustness/) are available. Qwen3-8B BEIR coverage is insufficient in this export. |
+| Other model families | Code is on [`bias-per-family`](https://github.com/ipantelidis/capcal-repro/tree/bias-per-family); the aggregate exports are already on main under [family_bias](results/tables/family_bias/), while complete raw diagnostic records remain to be collected. |
+| Candidate-order robustness | [Summary CSV](results/tables/order_robustness/summary.csv) and [figures](results/figures/order_robustness/) are available. The completed three-model, ten-dataset export has been verified against raw IR2 runs and consolidated from the presentation-results branch. |
 | Paper | Draft available; evidence reconciliation, figures and wording remain. See the [paper checklist](EXPERIMENTS.md#paper-checklist). |
 
 ### Where each branch fits
@@ -71,6 +73,10 @@ Do not replace them with a five-seed mean or a different query sample without la
 
 ## Table 1 results
 
+Complete added-size standard-protocol means and dataset-level tests are in
+[added_sizes_standard_summary.csv](results/tables/main_reproduction/aggregate/added_sizes_standard_summary.csv).
+The original comparisons below use the authors' pool scorer.
+
 nDCG@10 with the authors' scorer, adaptive calibration, averaged over the five TREC DL
 sets (in-domain) and the five BEIR sets (out-of-domain). Paper values in parentheses.
 
@@ -86,9 +92,11 @@ sets (in-domain) and the five BEIR sets (out-of-domain). Paper values in parenth
 - For the three models evaluated in the original paper, CapCal improves the mean over
   the ten datasets under the authors' protocol (paired t-test, p ≤ 0.011). Adding the
   intermediate Qwen3 sizes shows that the gain does not decrease monotonically with size.
-- Standard BM25/full-qrels exports show smaller gains for Qwen3-8B and Qwen2.5-7B;
-  the latter is not significant. The complete Qwen3-0.6B standard-protocol summary still
-  needs reconciling with the underlying runs.
+- Standard BM25/full-qrels exports show smaller gains for the original models. The
+  complete Qwen3-0.6B standard summary uses fixed alpha=2; its adaptive export is partial.
+  Added-size gains of +.016353 (1.7B, p=.032065) and -.003859 (4B, p=.594653) are verified
+  from ten dataset means. Per-query evidence remains incomplete as documented in
+  [verification](results/VERIFICATION.md).
 - ArguAna's large gain depends on keeping each query's own document in the pool.
 - Qwen3-1.7B and Qwen3-4B are our additions; the paper reports only 0.6B and 8B.
 
@@ -255,6 +263,11 @@ model on H100.
 
 ## Candidate-order robustness
 
+**20 December update:** the completed export is now on main. All 140 run folders and
+840 source hashes were checked; four partial ArguAna conditions yield 249 shared queries.
+See [verification](results/VERIFICATION.md). Any older coverage discussion below describes
+the superseded 9 December snapshot.
+
 For each dataset, we fix a sample of up to 250 queries (query sample seed 42)
 and compare the original candidate order with random permutations of the same
 candidates. Base and adaptive CapCal see the same shuffled list for each query,
@@ -263,9 +276,9 @@ query sampling where the cap applies. This study varies candidate order.
 
 Qwen3-0.6B has five shuffle seeds. Qwen2.5-7B-Instruct and Qwen3-8B have three.
 The shared comparison uses seeds 1–3 and pairs queries across the original and
-shuffled runs. The Qwen3-8B comparison covers the five TREC DL datasets
-because GPU memory failures left insufficient paired queries on the five BEIR
-datasets. The CSV includes both scorers, a separate five-shuffle analysis for
+shuffled runs and all three models. The completed Qwen3-8B comparison covers all ten
+datasets; ArguAna uses 249 common queries after one Qwen2.5 query failure. The CSV
+includes both scorers, a separate five-shuffle analysis for
 Qwen3-0.6B, and coverage and status columns. The PNGs show the shared
 three-shuffle comparison with full-qrels nDCG@10. Bootstrap intervals resample
 queries with the observed shuffles held fixed.
@@ -411,9 +424,9 @@ Table 1 study changes query sampling where the cap applies.
   and [`plot_order_robustness.py`](plot_order_robustness.py).
 - Results: [summary CSV](results/tables/order_robustness/summary.csv) and
   [one figure per model](results/figures/order_robustness/).
-- The export matches complete queries across conditions and usable models. Qwen3-8B has
-  usable comparisons on the five DL datasets but insufficient BEIR coverage in the
-  checked export. Failure/attrition rows do not represent zero gain.
+- The completed export matches queries across all three models and original/three-shuffle
+  conditions on all ten datasets. The earlier insufficient-BEIR export is superseded;
+  see [coverage and source verification](results/VERIFICATION.md).
 - A shuffled-list analysis is not the controlled experiment that moves the same relevant
   passage through every position. That experiment is on `rq6-debiasfirst`.
 
@@ -424,10 +437,11 @@ and owner fields. The immediate work is to:
 
 1. Link each paper table and figure to an exact result export, configuration, commit,
    candidate pool, scorer, query set and seed.
-2. Collect missing existing exports for the placeholder, alpha, size-bias and family
-   studies before deciding whether any new inference is needed.
-3. Reconcile standard-protocol coverage and the sampling, shuffling and controlled-position
-   studies. Keep the matched dataset scope attached to every bias statistic.
+2. Recover the missing raw records for the placeholder, alpha, size-bias and family
+   studies; their aggregate exports are already available. Correct the documented
+   alpha/bracket statistical substitutions before deciding whether new inference is needed.
+3. Keep the now-reconciled standard aggregate coverage distinct from incomplete per-query
+   tests, and label sampling, shuffling and controlled-position cohorts separately.
 4. Bring the verified trained-reranker and controlled-position results into the draft,
    separating full decoding from the native-style single-step reader.
 5. Correct overstrong claims of equivalence or complete debiasing, then finish the figures,

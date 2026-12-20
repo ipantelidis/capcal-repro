@@ -9,6 +9,20 @@ come from the ablation-alpha `norm-b10` run (beta = 10), whose rankings match th
 on 305 of 308 queries, because both sit at the cap of 2 almost everywhere. Base is the
 uncalibrated ranking of the same decoding; p is a paired t-test over the 302 queries.
 
+## Verification qualifications (20 December 2026)
+
+The 305/308 agreement statement above refers to norm-b10 versus the authors' beta=5
+rule; it is not a direct fixed-alpha=2 comparison verified in this consolidation.
+The fixed-alpha=2 and adaptive row p-values are proxies from norm-b10 and must not be
+presented as tests recomputed from those exact runs. Saturation is the beta=5 cap
+criterion evaluated along beta=10 trajectories (5,800/5,852 eligible steps), not a direct
+count from beta=5 traces. The doubled/single-bracket comparison uses beta=10/beta=5,
+respectively, so it is not an exactly isolated bracket intervention. Original traces and
+per-query ablation records were unavailable on the inspected IR2/GitHub sources.
+
+See [remaining evidence and corrective actions](../../VERIFICATION.md). Numeric
+exports are preserved; no missing p-values or raw records were invented.
+
 ## Command
 
 Run from the repository root on `main`, with the run folders below under the git-ignored

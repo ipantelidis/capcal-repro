@@ -1,5 +1,9 @@
 # Results
 
+**Verified status (20 December 2026):** see [consolidation and missing evidence](VERIFICATION.md).
+The completed order study, complete added-size standard aggregates, and matched-coverage
+bias comparisons are now on main. Query-level gaps remain explicit.
+
 Export directories describe the experiment rather than a paper table or research-question
 number. Config IDs (`table1`, `table5`, etc.) and existing saved-run paths are unchanged.
 Result values and figure contents were preserved during the rename.
