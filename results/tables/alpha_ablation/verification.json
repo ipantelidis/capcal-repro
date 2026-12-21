@@ -1,0 +1,60 @@
+{
+  "model": "qwen3-0.6b",
+  "runs": {
+    "beta5_doubled": "results/runs/size-bias/qwen3-0.6b/<dataset>/authors/seed42",
+    "beta5_single": "results/runs/size-bias/qwen3-0.6b/<dataset>/single-bracket/seed42",
+    "beta10_doubled": "results/runs/ablation-alpha/qwen3-0.6b/<dataset>/norm-b10/seed42"
+  },
+  "released_rule_beta5": {
+    "queries": 308,
+    "steps_with_choice": 5852,
+    "steps_at_alpha_cap_2": 5800,
+    "share_at_cap": 0.9911,
+    "queries_same_ranking_as_fixed_alpha2": 305,
+    "queries_that_differ": [
+      {
+        "dataset": "dl20-qrels",
+        "query_id": "169208",
+        "alpha": 1.88
+      },
+      {
+        "dataset": "dl21",
+        "query_id": "646091",
+        "alpha": 1.517
+      },
+      {
+        "dataset": "dl22",
+        "query_id": "2013306",
+        "alpha": 1.594
+      }
+    ]
+  },
+  "beta10": {
+    "queries": 308,
+    "steps_with_choice": 5852,
+    "steps_at_alpha_cap_2": 5852,
+    "share_at_cap": 1.0,
+    "queries_same_ranking_as_fixed_alpha2": 308,
+    "queries_that_differ": []
+  },
+  "bracket": {
+    "doubled_beta5": {
+      "queries": 302,
+      "base": 0.4935,
+      "capcal": 0.5517,
+      "gain": 0.0581,
+      "p_paired_t_over_queries": 6.776271834590466e-08
+    },
+    "single_beta5": {
+      "queries": 302,
+      "base": 0.549,
+      "capcal": 0.5608,
+      "gain": 0.0118,
+      "p_paired_t_over_queries": 0.1374885686130675
+    },
+    "difference_in_gain": {
+      "mean_over_datasets": 0.0463,
+      "p_paired_t_over_queries": 0.000835633493101982
+    }
+  }
+}

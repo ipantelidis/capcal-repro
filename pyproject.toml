@@ -10,6 +10,8 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [
+  { name = "Arthur van Campenhout" },
+  { name = "Mauro Dieters" },
   { name = "Ippokratis Pantelidis" },
 ]
 keywords = ["information retrieval", "reranking", "position bias", "calibration", "LLM", "reproducibility"]

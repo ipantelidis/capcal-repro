@@ -9,12 +9,14 @@ cohort (ten shuffles, 3,020 rankings each), using two clearly separated aggregat
 - Pooled first-position selection: 92.2185% -> 36.5232%.
 
 TV and first-position rates are recomputed from existing 20x20 count matrices. Kendall
-values are aggregated from stored summaries, not independently recomputed from raw
-shuffles. The underlying per-query shuffle records were unavailable in the inspected
-IR2 and GitHub sources, so exact query/permutation pairing remains unverified.
+values are aggregated from stored summaries, not recomputed from raw shuffles. The
+per-query shuffle records are not in this repository, so the exact pairing of queries and
+permutations is not re-verified here.
 
 `sequence-ids_*` covers **DL19 only**; do not substitute that row for the released
 five-DL baseline. Compare it with the DL19 rows of `comparison_per_dataset.csv`.
 
 Regenerate these comparisons using `python scripts/export_verified_results.py`.
-See [verification and remaining evidence gaps](../../../VERIFICATION.md).
+`python scripts/plots/shuffled_bias.py` draws Figure 1 of the report from the `*_summary.json`
+files (`../../../figures/shuffled_position_bias/qwen3-0.6b/mean_rank_panels.*`).
+See [verification](../../../VERIFICATION.md).

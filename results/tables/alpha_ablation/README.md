@@ -5,23 +5,26 @@ sets; traces from the full DL22/DL23 runs, 308 queries). `calibration_strength.c
 dataset means, as Table 1 does; `bracket.csv` averages over the 302 queries, as
 `bracket_ablation.tex` does, so its means differ slightly (base 49.64 against 49.35). Every row uses the code-default
 placeholder. The fixed alpha = 2 and authors' rule rows are our Table 1 runs; their p-values
-come from the ablation-alpha `norm-b10` run (beta = 10), whose rankings match the authors' rule
-on 305 of 308 queries, because both sit at the cap of 2 almost everywhere. Base is the
-uncalibrated ranking of the same decoding; p is a paired t-test over the 302 queries.
+come from the ablation-alpha `norm-b10` run (beta = 10). Base is the uncalibrated ranking of
+the same decoding; p is a paired t-test over the 302 queries.
 
-## Verification qualifications (20 December 2026)
+## Checks on the beta = 5 runs
 
-The 305/308 agreement statement above refers to norm-b10 versus the authors' beta=5
-rule; it is not a direct fixed-alpha=2 comparison verified in this consolidation.
-The fixed-alpha=2 and adaptive row p-values are proxies from norm-b10 and must not be
-presented as tests recomputed from those exact runs. Saturation is the beta=5 cap
-criterion evaluated along beta=10 trajectories (5,800/5,852 eligible steps), not a direct
-count from beta=5 traces. The doubled/single-bracket comparison uses beta=10/beta=5,
-respectively, so it is not an exactly isolated bracket intervention. Original traces and
-per-query ablation records were unavailable on the inspected IR2/GitHub sources.
+`verification.json` (written by `python scripts/verify_alpha_bracket.py`) checks the
+claims above on the traces and per-query scores of the released rule itself (beta = 5,
+the `size-bias` runs of Qwen3-0.6B):
 
-See [remaining evidence and corrective actions](../../VERIFICATION.md). Numeric
-exports are preserved; no missing p-values or raw records were invented.
+- beta = 10 applies alpha = 2 at all 5,852 decoding steps, so `norm-b10` is a fixed
+  alpha = 2 run; its nDCG@10 equals the fixed alpha = 2 Table 1 export on every dataset.
+  The p-value of the fixed alpha = 2 row is therefore the test of that run.
+- The released rule (beta = 5) is at its cap of 2 in 5,800 of 5,852 steps (99.1%).
+  Replaying its traces with a fixed alpha = 2 gives the same ranking for 305 of 308 queries.
+- On the beta = 5 run, CapCal against base gives p = 6.8e-8 (the table shows the
+  beta = 10 value, 6.6e-8).
+- Bracket, with beta = 5 on both sides: doubled `[[` gains +.058 (p < .001), a single `[`
+  gains +.012 (p = .14), and the gains differ by .046 (p < .001, paired t-test over the
+  302 queries). `bracket.csv` uses the beta = 10 run for the doubled bracket; its gain
+  differs from the beta = 5 gain by less than .001.
 
 ## Command
 
@@ -47,6 +50,7 @@ python -m reproduction.analysis.exports alpha_ablation
 - `alpha_saturation.png`: PNG of the same figure
 - `top10_by_position.pdf`: Figure: top-10 share by input position and relevance
 - `top10_by_position.png`: PNG of the same figure
+- `verification.json`: the beta = 5 checks above (not written by the command below; see `scripts/verify_alpha_bracket.py`)
 - `runs.csv`: every run folder read: model, variant, dataset, queries, failed queries, GPU, GPU-hours of decoding and SBU (H100 at 192 SBU per GPU-hour; blank for other GPUs, whose rate the repository does not record)
 
 ## Inputs

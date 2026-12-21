@@ -5,8 +5,7 @@ Letters need a scoring rule the released code lacks, so we score the full label 
 closing bracket, P(label, "]"), and apply the same rule to numbers (`numeric-sequence`) to
 separate the identifier alphabet from the scoring rule. The released rule for numbers adds the
 closing bracket only for [1]-[9]. Paper values: Table 1 for numbers with the authors' rule,
-Table 4 for letters. The letter rows on the `rq6-debiasfirst` branch are for FIRST and
-DebiasFirst, not for Qwen3-0.6B.
+Table 4 for letters. Letter identifiers for FIRST and DebiasFirst are in `../trained_rerankers/`.
 
 ## Command
 

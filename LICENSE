@@ -22,7 +22,7 @@ SOFTWARE.
 
 ---
 
-This license covers the code under src/, scripts/, tests/ and docs/ only.
+This license covers the code under src/, scripts/ and tests/ only.
 The directory third_party/capcal_upstream is a git submodule pointing at the
 original authors' repository (https://github.com/USTC-StarTeam/CapCal), which
 is distributed without a license file; it is included for reference and for

@@ -1,85 +1,66 @@
 # Results
 
-**Verified status (20 December 2026):** see [consolidation and missing evidence](VERIFICATION.md).
-The completed order study, complete added-size standard aggregates, and matched-coverage
-bias comparisons are now on main. Query-level gaps remain explicit.
+Exported tables and figures for every experiment in the report. Each experiment folder under
+`tables/` has a README that gives its setting, the command that writes it, its files and the
+run folders it reads. [VERIFICATION.md](VERIFICATION.md) records how the reported numbers
+were checked and which evidence is not in the repository.
 
-Export directories describe the experiment rather than a paper table or research-question
-number. Config IDs (`table1`, `table5`, etc.) and existing saved-run paths are unchanged.
-Result values and figure contents were preserved during the rename.
-
-| Experiment | Tables and supporting data | Figures |
+| Experiment | Tables | Figures |
 |---|---|---|
-| Main reproduction: pool-restricted exports | [main_reproduction/pool_restricted](tables/main_reproduction/pool_restricted/) | — |
-| Main reproduction: general aggregates | [main_reproduction/aggregate](tables/main_reproduction/aggregate/) | — |
-| Main reproduction: significance tests | [main_reproduction/significance](tables/main_reproduction/significance/) | — |
+| Main reproduction, authors' setting | [main_reproduction/pool_restricted](tables/main_reproduction/pool_restricted/) | — |
+| Main reproduction, both scorers and the standard setting | [main_reproduction/aggregate](tables/main_reproduction/aggregate/) | — |
+| Main reproduction, significance tests | [main_reproduction/significance](tables/main_reproduction/significance/), [size-bias-significance](tables/size-bias-significance/) | — |
 | Five query-sampling seeds | [query_sampling_seeds](tables/query_sampling_seeds/) | [query_sampling_seeds](figures/query_sampling_seeds/) |
-| Permutation self-consistency (PSC) | [psc](tables/psc/) | — |
-| Zephyr and RankZephyr | [zephyr_rerankers](tables/zephyr_rerankers/) | — |
-| Shuffled-list position bias | [shuffled_position_bias](tables/shuffled_position_bias/) | [shuffled_position_bias](figures/shuffled_position_bias/) |
-| Model size | [model_size](tables/model_size/) | [model_size](figures/model_size/) |
 | Candidate-order robustness | [order_robustness](tables/order_robustness/) | [order_robustness](figures/order_robustness/) |
+| Permutation self-consistency (PSC) | [psc](tables/psc/) | — |
+| Zephyr-7B-beta and RankZephyr, numeric identifiers | [zephyr_rerankers](tables/zephyr_rerankers/) | — |
+| FIRST and DebiasFirst, full decoding and single step | [trained_rerankers](tables/trained_rerankers/) | — |
+| Placeholder content and length | [placeholders](tables/placeholders/) | — |
+| Identifier format and scoring | [identifiers](tables/identifiers/) | — |
+| Calibration strength and scoring context | [alpha_ablation](tables/alpha_ablation/) | [alpha_ablation](figures/alpha_ablation/) |
+| Position bias on shuffled lists | [shuffled_position_bias](tables/shuffled_position_bias/) | [shuffled_position_bias](figures/shuffled_position_bias/) |
+| First-rank probability per input position | [first_rank](tables/first_rank/) | [first_rank](figures/first_rank/) |
+| Controlled position test | [rq6-position](tables/rq6-position/) | [rq6-position](figures/rq6-position/) |
+| Shuffle prior (extra, not in the report) | [rq6-prior](tables/rq6-prior/) | [rq6-prior](figures/rq6-prior/) |
+| Model families | [family_bias](tables/family_bias/) | [family_bias](figures/family_bias/) |
+| Model size | [model_size](tables/model_size/) | [model_size](figures/model_size/) |
 
-The general aggregate directory includes both pool and full-qrels exports; read the scorer
-in each filename. The five-seed summary uses full-qrels scoring on authors' pools, so its
-directory does not imply standard BM25 inputs. Coverage limitations remain as documented
-in [EXPERIMENTS.md](../EXPERIMENTS.md).
+Two things to read on every row of an export:
 
-## Rename map
+- **Setting and scorer.** `pool` is the scorer of the released code (ideal ranking from the
+  20 candidates), `standard` is TREC evaluation with the full qrels. Dataset names ending in
+  `-authors`, and `dl19-qrels`/`dl20-qrels`, are the candidate lists of the authors' loaders;
+  the plain names are the standard BM25 lists. The aggregate folder holds both scorers, and
+  a standard scorer on an authors' list is not the standard setting.
+- **Query set.** DL22 and DL23 have 76 and 82 queries; the authors' filter keeps 75 and 77
+  (`dl22-authors`, `dl23-authors`). nDCG@10 on DL19-DL23 therefore uses 302 queries, while
+  trace diagnostics use all 308.
 
-Paths below are relative to `results/`. Old exports remain available in Git history
-(the pre-rename `main` commit is `3dc1021f624c6390a708e29723c66693ca405418`).
+## Generating the exports
 
-| Previous path | Current path |
-|---|---|
-| `tables/table1/` | `tables/main_reproduction/aggregate/` |
-| `tables/table1-exact/` | `tables/main_reproduction/pool_restricted/` |
-| `tables/table1-significance/` | `tables/main_reproduction/significance/` |
-| `tables/table1-standard/table1_standard.csv` | `tables/query_sampling_seeds/summary.csv` |
-| `figures/table1-standard/table1_standard*.svg` | `figures/query_sampling_seeds/query_sampling_seeds*.svg` |
-| `tables/table5/` | `tables/psc/` |
-| `tables/table6/` | `tables/zephyr_rerankers/` |
-| `tables/rq3/<model>/*.{csv,json,md}` | `tables/shuffled_position_bias/<model>/` |
-| `tables/rq3/<model>/*.{pdf,png}` | `figures/shuffled_position_bias/<model>/` |
-| `figures/rq5/gain_vs_size.{pdf,png}` | `figures/model_size/gain_vs_size.{pdf,png}` |
-| `figures/rq5/gain_vs_size.json` | `tables/model_size/gain_vs_size.json` |
-| `tables/capcal_order_robustness.csv` | `tables/order_robustness/summary.csv` |
-
-`figures/order_robustness/` already had a descriptive name. Model, dataset, method, scorer
-and seed components of other filenames are retained. The analysis report generators now
-also use descriptive asset names such as `placeholder_ablation` and `identifier_ablation`;
-their Python module and config names have not changed.
-
-This rename applies to `main`. Exports on `rq6-debiasfirst` and `bias-per-family` keep
-their existing paths until those branches are integrated. Local ArguAna diagnostic files
-are not published by this change. For Overleaf, update any manually copied filenames or
-`\includegraphics` paths when replacing those assets.
-
-## Generating exports
-
-The existing commands still read the same run directories. Their default table outputs
-now use the names above; explicit `--out` paths remain supported. For example:
+All commands run from the repository root and read the run folders under the git-ignored
+`results/runs/`. They do not run a model.
 
 ```bash
-python -m reproduction.experiments.aggregate --experiment table1 --scorer standard
 python -m reproduction.experiments.aggregate --experiment table1 --scorer pool \
   --out results/tables/main_reproduction/pool_restricted
-python -m reproduction.evaluation.significance --runs table1 --variant adaptive
-python plot_order_robustness.py
+python -m reproduction.experiments.aggregate --experiment table1 --scorer standard
+python -m reproduction.evaluation.significance --runs table1 --model qwen3-8b --variant adaptive
+python -m reproduction.analysis.exports {placeholders,identifiers,alpha_ablation,first_rank,model_size,family_bias}
+python scripts/plots/plot_order_robustness.py
+python scripts/plots/gain_vs_size.py
+python scripts/plots/shuffled_bias.py          # Figure 1 of the report, from the committed tables
+python scripts/export_verified_results.py
+python scripts/verify_alpha_bracket.py
 ```
 
-Position-bias analysis writes tables and figures into their respective directories.
-Its explicit `--out` option retains the previous behavior of placing both together in
-the requested custom directory. The robustness plotters default to
-`tables/order_robustness/summary.csv` and `figures/order_robustness/` under this directory;
-explicit CSV and `--output-dir` arguments remain supported.
+The order-robustness, PSC, bias, controlled-position and shuffle-prior commands are in the
+main [README](../README.md).
 
-## Large run outputs
+## Raw runs
 
-* `results/runs/` (git-ignored): one directory per run, including per-query scores and
-  manifests. Do not rename these during export cleanup.
-* `results/raw/` (git-ignored): outputs of the authors' code run through the adapter.
-* `results/tables/` (versioned): generated CSV, Markdown, LaTeX and supporting JSON data.
-* `results/figures/` (versioned): generated PDF, PNG and SVG figures.
-
-Regenerate numeric exports from saved results rather than editing them by hand.
+`results/runs/` (git-ignored) holds one folder per run:
+`<experiment>/<model>/<dataset>/<variant>/seed<seed>/` with `per_query.jsonl`,
+`rankings.jsonl`, `metrics.json`, `manifest.json` (resolved config, model revision, data
+checksums, code commits) and, for extended runs, `trace.jsonl.gz` with the per-step
+probabilities, entropy and alpha. They are not committed because of their size.

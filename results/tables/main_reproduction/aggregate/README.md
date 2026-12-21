@@ -15,8 +15,11 @@ Read `dataset`, `scorer`, `variant`, and `seed` on each row. A standard scorer o
 authors' pool is not the same experiment as standard BM25 inputs. Complete Qwen3-0.6B
 standard evaluation uses fixed alpha=2; the adaptive export remains partial.
 
-[Verification and missing evidence](../../../VERIFICATION.md) distinguishes complete
-aggregate means from incomplete query-level significance records.
+Query-level tests in the standard setting for the added sizes: six datasets in
+`../significance/qwen3-{1.7b,4b}_adaptive_standard.csv`, DL21-DL23 in
+`../../size-bias-significance/qwen3-{1.7b,4b}_authors_standard.csv` (the same runs; their
+means equal the rows here). FiQA has no query-level test, because its per-query scores for
+these two models are not in the repository. See [verification](../../../VERIFICATION.md).
 
 Regenerate consolidated added-size tables with `python scripts/export_verified_results.py`.
 Do not fill unavailable significance tests from aggregate means.

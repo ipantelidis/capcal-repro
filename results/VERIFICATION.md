@@ -1,135 +1,100 @@
-# Verified result consolidation and remaining evidence gaps
+# Verification of the reported results
 
-Updated 20 December 2026. This is the current results status; older planning snapshots in
-README/EXPERIMENTS should be read in light of this verification. This update concerns the
-course artifact, not conference formatting. No language-model inference was rerun.
+This file records how the numbers in the report were checked against the stored runs,
+and which evidence is not in the repository. The checks below read stored run outputs
+and exports. They do not rerun language-model inference.
 
-## Canonical locations
+## Where the verified results are
 
-| Result | Current main-branch artifact | Evidence level |
+| Result | Files | How it was checked |
 |---|---|---|
-| Completed order robustness | [summary](tables/order_robustness/summary.csv), [coverage](tables/order_robustness/run_coverage.csv), [snapshot](tables/order_robustness/snapshot.json), [figures](figures/order_robustness/) | Recomputed from raw IR2 query scores/rankings/candidate lists; source hashes verified |
-| Added-size standard results, all ten datasets | [long table](tables/main_reproduction/aggregate/added_sizes_standard.csv), [dataset-level statistics](tables/main_reproduction/aggregate/added_sizes_standard_summary.csv), per-model CSV/Markdown/LaTeX in the same folder | Reconstructed from existing aggregate exports; not raw per-query reproduction |
-| Baseline versus CapCal bias | [pooled/macro comparisons](tables/shuffled_position_bias/qwen3-0.6b/comparison.csv), [per-dataset comparison](tables/shuffled_position_bias/qwen3-0.6b/comparison_per_dataset.csv) | TV/top-1 recomputed from count matrices; Kendall from saved summaries |
-| DL query cohorts | [exact query IDs, counts, filters and checksums](verification/query_cohorts.json) | Loaded from stored IR2 candidates and qrels, without inference |
-| Consolidation provenance | [sources and verification scope](tables/main_reproduction/aggregate/consolidation_provenance.json) | Original source commits and paths retained |
+| Candidate-order robustness | [summary](tables/order_robustness/summary.csv), [coverage](tables/order_robustness/run_coverage.csv), [snapshot](tables/order_robustness/snapshot.json), [figures](figures/order_robustness/) | Recomputed from the raw query scores, rankings and candidate lists; source hashes verified |
+| Added sizes (Qwen3-1.7B, 4B), standard setting, ten datasets | [long table](tables/main_reproduction/aggregate/added_sizes_standard.csv), [dataset-level statistics](tables/main_reproduction/aggregate/added_sizes_standard_summary.csv) | Combined from the aggregate exports; DL21-DL23 rows equal the means of the per-query runs |
+| Added sizes, query-level tests | [six datasets](tables/main_reproduction/significance/), [DL21-DL23](tables/size-bias-significance/) | Paired t-tests on the per-query scores; FiQA missing (see below) |
+| Calibration strength and bracket | [verification.json](tables/alpha_ablation/verification.json) | Recomputed from the beta = 5 and beta = 10 traces and per-query scores by `scripts/verify_alpha_bracket.py` |
+| Shuffled-list bias, base against CapCal | [pooled and macro](tables/shuffled_position_bias/qwen3-0.6b/comparison.csv), [per dataset](tables/shuffled_position_bias/qwen3-0.6b/comparison_per_dataset.csv) | TV and first-position share recomputed from the count matrices; Kendall from the stored summaries |
+| DL query sets | [query IDs, counts, filters and checksums](verification/query_cohorts.json) | Loaded from the stored candidate lists and qrels |
+| Provenance of the combined tables | [sources](tables/main_reproduction/aggregate/consolidation_provenance.json) | Source commits and paths kept |
 
-## What was recovered
+## Main findings of the checks
 
-### Standard-protocol results for the two added sizes
+### Standard setting for the two added sizes
 
-The newer six-dataset exports had reappeared under `tables/table1/` after the descriptive
-directory rename. They have been consolidated into `tables/main_reproduction/aggregate/`.
-The original records are preserved in Git history at commit
-`5f270fe80a77ab7226eec51e7ca8d14406596675`; there is no second active partial table.
-DL21-DL23 and FiQA standard-scorer rows already existed in the all-runs export under
-`pool_restricted/`. Read each row's scorer and candidate-pool name, not just its directory.
-
-| Model | Base | CapCal | Mean gain | Paired p across ten dataset means |
+| Model | Base | CapCal | Mean gain | Paired p over the ten dataset means |
 |---|---:|---:|---:|---:|
-| Qwen3-1.7B | .340542889 | .356895695 | +.016352805 | .032064951 |
-| Qwen3-4B | .413589312 | .409730607 | -.003858705 | .594653167 |
+| Qwen3-1.7B | .3405 | .3569 | +.0164 | .032 |
+| Qwen3-4B | .4136 | .4097 | -.0039 | .59 |
 
-FiQA is present at the aggregate level: .157918044 -> .160121299 for Qwen3-1.7B,
-and .226816090 -> .213886046 for Qwen3-4B. This does not recover the query-level
-distribution needed for a paired FiQA test or bootstrap CI. Existing significance files
-remain partial and have not been filled with invented tests. Complete Qwen3-0.6B standard
-results use fixed alpha=2; do not silently relabel them adaptive.
+The six datasets that differ between the two settings were run separately. DL21-DL23 and
+FiQA use the same candidate lists in both settings, so their standard-scorer rows come from
+the main runs. The DL21-DL23 query-level tests in `tables/size-bias-significance/` read the
+same runs and reproduce the committed means to 15 decimals. FiQA is present as a dataset
+mean only: .1579 → .1601 for Qwen3-1.7B and .2268 → .2139 for Qwen3-4B. The complete
+Qwen3-0.6B standard results use a fixed alpha = 2; its adaptive standard export is partial.
 
-### Completed candidate-order runs
+### Candidate-order runs
 
-The final export was on `results/presentation-results` at
-`074e9adc86c5d7613abb7e3814ade8f020cca530`, while main and the IR2 export were stale.
-Its tables, figures, coverage manifest and snapshot are now together on main. This is a
-scoped result transfer, not a merge of unrelated code from the extension branches.
+All 140 raw order-run folders were inspected. 136 have complete query coverage; four
+Qwen2.5-7B ArguAna conditions miss the same query, so the comparison uses the same 249
+ArguAna queries for every model and order. All 60 three-shuffle rows (30 model-dataset
+pairs, two scorers) match a recalculation from the raw scores, and all 840 recorded
+source-file hashes match the raw files. One Qwen3-8B FiQA run has a different repository
+commit; its model, data, configuration and upstream fields agree, and the inference and
+scoring code it used is unchanged (see `snapshot.json`).
 
-All 140 raw order-run folders were inspected: 136 have complete query coverage and four
-Qwen2.5/ArguAna conditions each miss the same query. The published common-seed comparison
-uses the same 249 ArguAna queries across all models/orders. All 60 three-shuffle rows
-(30 model/dataset combinations, two scorers) match raw-score recalculation. All 840
-recorded source-file hashes match the current raw files.
-
-The final Qwen3-8B FiQA seed3 run has a different repo commit. Relevant model/data/config/
-upstream manifest fields agree; source inspection confirms the native upstream inference
-and scoring path used here is unchanged. The compatibility note is in snapshot.json;
-original raw manifests were not rewritten.
-
-| Model | DL original -> shuffled gain | BEIR original -> shuffled gain |
+| Model | DL gain, original → shuffled | BEIR gain, original → shuffled |
 |---|---:|---:|
-| Qwen3-0.6B | +.057614 -> +.070799 | +.052274 -> +.025339 |
-| Qwen3-8B | +.021248 -> +.021265 | +.016497 -> +.027755 |
-| Qwen2.5-7B | +.003844 -> +.006421 | +.014094 -> +.013122 |
+| Qwen3-0.6B | +.0576 → +.0708 | +.0523 → +.0253 |
+| Qwen3-8B | +.0212 → +.0213 | +.0165 → +.0278 |
+| Qwen2.5-7B | +.0038 → +.0064 | +.0141 → +.0131 |
 
-These are pool-scorer gains with equal dataset weighting. `comparison.md`/`.tex` and
-the corresponding figures default to full-qrels scoring on authors' candidate pools.
-The CSV contains both scorers; neither changes the retrieval inputs to standard BM25.
+Pool-scorer gains, each dataset weighted equally. The CSV holds both scorers.
 
 ### Query counts and bias
 
-The filtered DL cohort is 43+54+53+75+77 = **302** queries. The full cohort is
-43+54+53+76+82 = **308**. Effectiveness uses the former; some first-step/entropy
-diagnostics use full traces from the latter. The 308-trace diagnostic still uses
-qrels-order DL19/DL20 lists, so it is not the complete standard-protocol experiment.
+The filtered DL query set has 43+54+53+75+77 = **302** queries and is used for nDCG@10.
+The full set has 43+54+53+76+82 = **308** queries and is used for trace diagnostics
+(first-step probabilities, entropy, alpha).
 
-For 302 queries and ten shuffles each, the pooled bias comparison is:
+For the 302 queries and ten shuffles each (3,020 rankings per system):
 
-| System | TV | First input position ranked first | Kendall |
-|---|---:|---:|---:|
-| Random-ranking reference | .031546 | 5% expected | .50 expected |
-| Released baseline | .464768 | 92.2185% | .477194 |
-| Released CapCal | .258642 | 36.5232% | .432594 |
+| System | TV, pooled | TV, mean of datasets | Position 1 ranked first | Kendall |
+|---|---:|---:|---:|---:|
+| Random rankings | .0315 | .0722 | 5% | .50 |
+| Released code, no calibration | .4648 | .4696 | 92.2% | .477 |
+| Released code, CapCal | .2586 | .2679 | 36.5% | .433 |
 
-The TV reduction is **44.35%**. The alternative equal-dataset mean gives TV
-**.469601 -> .267928**, with random TV reference **.072212**. Both are legitimate;
-do not combine pooled scores with the macro null. The full-label baseline covers
-DL19 only and must be separated or compared with DL19-only released rows. The new
-per-dataset CSV provides the released baseline and CapCal values for that comparison.
+The report uses the mean over datasets (.47 → .27, random .07). Do not combine a pooled
+TV with the macro reference or the other way round. The full-label (`sequence-ids`) run
+covers DL19 only; compare it with the DL19 rows of `comparison_per_dataset.csv`.
 
-## What is still missing or needs correction
+### Calibration strength and scoring context
 
-"Not found" below means absent from the authorized IR2 archive and the four inspected
-GitHub branch trees, not proven lost from every collaborator's storage.
+From `tables/alpha_ablation/verification.json`:
 
-| Priority | Missing evidence / reporting problem | What closes it |
-|---|---|---|
-| P0 | Qwen3-1.7B/4B FiQA per-query scores/rankings unavailable | Export the 500 paired query records and run/model/data manifests for each. Dataset means already exist; do not rerun only to recover those means. |
-| P0 | Added-size standard DL21-DL23 query-level tests cannot be regenerated from inspected artifacts; main's standard significance CSVs each cover only six datasets | Supply matching per-query standard scores for the remaining datasets, then regenerate complete ten-dataset significance/CI exports with an explicit correction family. |
-| P0 | Alpha-ablation and bracket raw runs/traces unavailable | Recover `ablation-alpha/.../{per_query.jsonl,rankings.jsonl,trace.jsonl.gz,metrics.json,manifest.json}` and configs before certifying those exact tests. |
-| P0 | Fixed-alpha=2 and beta=5 adaptive ablation rows borrow p-values from `norm-b10` | Recompute each p-value on its own paired query scores, or explicitly label the proxy. The numbers were not silently changed in this consolidation. |
-| P0 | The reported 305/308 agreement belongs to beta=10 versus beta=5, not a direct fixed-alpha=2 comparison | Recover rankings and count the intended comparison on matched query IDs; otherwise correct/remove the exact claim. |
-| P0 | 99.1% saturation is beta=5's cap criterion evaluated on beta=10 trajectories | Label this conditional diagnostic or export actual beta=5 traces and recount. Existing JSON reports 5,800/5,852 eligible steps across 308 queries. |
-| P0 | Doubled-bracket comparator uses beta=10 while single-bracket uses beta=5 | Label the substitution; for a bracket-only effect, use matched beta=5 conditions and test the difference in gains. |
-| P1 | Baseline/CapCal `shuffles.jsonl` files unavailable | Export query IDs, permutations, preferences and manifests for both on the same 302 queries/ten shuffles. Count matrices verify TV/top-1 but not exact query pairing, Kendall recomputation, or query-cluster bootstrap CIs. |
-| P1 | Family/size/placeholder/PSC diagnostic source runs are not all available in IR2 or GitHub | Collect their raw scores/traces/manifests in a shareable archive, linked by checksum. Existing summaries are not proof those runs are absent elsewhere. |
-| P1 | Raw order runs exist on IR2 but are git-ignored | For an externally reproducible artifact, publish an appropriate archive or documented access path with the existing checksums; they are not missing experiment results. |
+- The released rule, min(5 H / log N, 2), is at its cap in 5,800 of 5,852 decoding steps
+  (99.1%). Replaying its traces with a fixed alpha = 2 gives the same ranking for 305 of
+  308 queries.
+- The beta = 10 run applies alpha = 2 at every step, so it is a fixed alpha = 2 run. Its
+  nDCG@10 equals the fixed alpha = 2 Table 1 export on every dataset, and the p-value
+  taken from it is the test of that run.
+- With beta = 5 on both sides, the doubled bracket gains +.058 (p < .001), a single
+  bracket +.012 (p = .14), and the difference of .046 is significant (p < .001).
 
-The nine available per-dataset p-values printed for each added size in the draft cannot
-all be independently certified from the six-dataset standard significance exports.
-The paired tests over ten **dataset means** above are separately verified and remain valid
-as those specific tests; they are not substitutes for query-level tests.
+## Evidence not in the repository
 
-Broader experiments such as a controlled Qwen3 position intervention are optional ways
-to strengthen the mechanism claim. They are distinct from the missing artifacts needed
-to substantiate already reported results. Recover existing records before scheduling new
-inference; if records cannot be recovered, narrow the claim or explicitly mark its limits.
+| Gap | Effect on the report |
+|---|---|
+| FiQA per-query scores for Qwen3-1.7B and 4B, standard setting | The FiQA mean is reported; its per-dataset test is missing (n/a in the per-dataset appendix table). |
+| Raw run folders (`results/runs/`: per-query scores, rankings, traces) | Not committed because of their size. The team keeps them; the exports name the run folder each number comes from. |
+| Per-query shuffle records of the PSC and bias runs | TV and first-position share are verified from the count matrices; Kendall and the exact pairing of queries and permutations are not recomputed. |
 
-## Regeneration and validation
+## Regeneration
 
 ```bash
-python scripts/export_verified_results.py
+python scripts/export_verified_results.py     # added-size standard tables, bias comparisons
+python scripts/verify_alpha_bracket.py        # needs results/runs/size-bias and ablation-alpha
 ```
 
-This regenerates the added-size standard tables and pooled/macro bias CSVs from the
-consolidated all-runs export and existing bias matrices/summaries. It requires numpy and
-scipy, checks complete/unique inputs, and runs no models. A full environment plus raw
-records is still needed for the original inference pipelines.
-
-The order-study CSV is the already verified completed branch export. Regenerating it
-from raw runs uses the existing exporter and its documented commit-compatibility step;
-this consolidation preserves that source export rather than altering manifests.
-
-Scope of checks: raw order coverage, candidate identities and permutations, paired query
-sets, stored-score/metric agreement, 60 comparison rows and 840 hashes; independent
-aggregate-statistic recalculation; loader query cohorts; bias count-matrix arithmetic;
-and source-code provenance of the alpha diagnostics. Language-model inference and the
-evaluation implementation itself were not independently rerun.
+`export_verified_results.py` needs numpy and scipy, checks that its inputs are complete
+and unique, and runs no model.

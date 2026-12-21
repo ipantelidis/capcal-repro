@@ -1,9 +1,9 @@
 # CapCal on trained rerankers (FIRST, DebiasFirst, Zephyr, RankZephyr)
 
-Copied unchanged from branch `rq6-debiasfirst` at commit `3426c53`:
-`results/tables/rq6-significance/` → `single_step/` and
-`results/tables/rq6-decoding-significance/` → `full_decoding/`. The runs, configs and code
-are on that branch; the run folders are not in this repository.
+`single_step/` and `full_decoding/` are the significance tables written by the commands
+below (their default output folders are `results/tables/rq6-significance/` and
+`results/tables/rq6-decoding-significance/`; the files were moved here unchanged). The run
+folders are not in this repository.
 
 nDCG@10 with the authors' pool scorer on TREC DL 2019-2023 (302 queries, DL22/DL23 the
 authors' query sets). Each table has, per dataset, base and CapCal nDCG@10, the difference
@@ -31,8 +31,7 @@ numeric identifiers is a different setting and stays in `../zephyr_rerankers/`.
 
 ## Command
 
-On branch `rq6-debiasfirst`, with the `rq6` and `rq6-decoding` run folders under
-`results/runs/`:
+With the `rq6` and `rq6-decoding` run folders under `results/runs/`:
 
 ```bash
 for m in first-zephyr-7b debiasfirst-zephyr-7b zephyr-7b-beta rank-zephyr-7b; do
@@ -45,5 +44,5 @@ for m in first-zephyr-7b debiasfirst-zephyr-7b; do
 done
 ```
 
-These write `results/tables/rq6-significance/` and `results/tables/rq6-decoding-significance/`,
-which were copied here.
+These write `results/tables/rq6-significance/` and `results/tables/rq6-decoding-significance/`;
+move their files to `single_step/` and `full_decoding/`.
