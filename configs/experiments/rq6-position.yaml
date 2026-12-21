@@ -1,0 +1,30 @@
+# RQ6: controlled position test (DebiasFirst, Qiao et al. 2026, Sec. 6). One relevant passage
+# and 19 judged non-relevant BM25 passages; the relevant one is moved through positions 1-20.
+# Single-step reader and one-step CapCal (reproduction.analysis.position_test).
+name: rq6-position
+description: >
+  nDCG@10 of a single relevant passage placed at each of 20 input positions, for FIRST,
+  DebiasFirst and Zephyr, with and without one-step CapCal, TREC DL 2019-2023.
+
+models: [first-zephyr-7b, debiasfirst-zephyr-7b, zephyr-7b-beta]
+
+# Standard BM25 top-100 lists, so the negatives are real hard BM25 passages.
+datasets: [dl19, dl20, dl21, dl22, dl23]
+
+test:
+  n: 20          # list length
+  min_grade: 2   # relevant passage: TREC DL binary relevance threshold
+
+reranking:
+  pool_depth: 100
+  template: first   # DebiasFirst prompt through the chat template (main RQ6 setting)
+  keep_top: 30      # their reader: letters outside the 30 most likely tokens get no score
+  max_length: 8192
+  placeholder: "This is a placeholder passage for bias testing"
+  seed: 42
+
+# Offline methods (eval_position_test). null = no calibration; otherwise the CapCal alpha.
+methods:
+  base: null
+  capcal-adaptive: adaptive
+  capcal-fixed: 2.0

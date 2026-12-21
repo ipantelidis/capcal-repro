@@ -1,0 +1,12 @@
+# DebiasFirst (Qiao et al., ECIR 2026): FIRST fine-tuned with inverse-propensity weighting and
+# position-aware augmentation. Zephyr-7B underneath, so the identifier-token fix applies. fp32 -> H100.
+key: debiasfirst-zephyr-7b
+repo_id: JFJFJFen/DebiasFirst-Zephyr7B
+revision: 1478d8af965315712f70428f6bfaba6371a5214d
+params_b: 7.2
+strip_digit_space_token: true
+slurm:
+  partition: gpu_h100
+  gpus: 1
+  mem: 120G
+  cpus: 16

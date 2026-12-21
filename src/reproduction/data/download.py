@@ -43,6 +43,8 @@ MODELS: dict[str, str] = {
     "llama-3.2-3b-instruct": "meta-llama/Llama-3.2-3B-Instruct",
     "gemma-3-4b-it": "google/gemma-3-4b-it",
     "mistral-7b-instruct-v0.3": "mistralai/Mistral-7B-Instruct-v0.3",
+    "first-zephyr-7b": "rryisthebest/First_Model",
+    "debiasfirst-zephyr-7b": "JFJFJFen/DebiasFirst-Zephyr7B",
 }
 
 # Only weights in safetensors format plus tokenizer/config files; skips duplicate
